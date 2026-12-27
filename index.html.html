@@ -1,0 +1,3139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEALERS — Online Veterinary Consultation &amp; Clinical Command Portal</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Official EmailJS Browser SDK v4 -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Inter', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eefaf9',
+              100: '#d4f3f0',
+              200: '#ade7e1',
+              500: '#149a95',
+              600: '#0d7c79',
+              700: '#0A5C5A',
+              800: '#094b4a',
+              900: '#0c3e3e',
+              950: '#042526'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .animate-toast {
+      animation: slideInRight 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#f6faf9] text-[#0D2A3A] min-h-screen flex flex-col antialiased selection:bg-[#0A5C5A] selection:text-white">
+
+  <!-- Live In-App Pop-Up Toast Stack -->
+  <div id="live-alert-stack" class="fixed top-20 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR                                        -->
+  <!-- ========================================================= -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 transition-colors duration-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#eefaf9] border border-[#d4f3f0] p-1 flex items-center justify-center overflow-hidden shrink-0">
+          <img
+            src="Gemini_Generated_Image_rzzoa2rzzoa2rzzo.png"
+            alt="HEALERS Logo"
+            onerror="this.onerror=null;this.src='https://placehold.co/80x80/eefaf9/0A5C5A?text=H';"
+            class="w-full h-full object-contain rounded-lg"
+          />
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="nav-brand-title" class="font-extrabold text-lg sm:text-xl tracking-tight text-[#0D2A3A]">HEALERS</span>
+            <span id="nav-mode-badge" class="hidden px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">DOCTOR CONSOLE</span>
+          </div>
+          <p id="nav-brand-sub" class="text-[11px] sm:text-xs text-slate-500 font-medium">Veterinary Care • Reply Within 1 Hour</p>
+        </div>
+      </button>
+
+      <!-- Multi-Page Navigation Links (Desktop) -->
+      <nav aria-label="Main pages" class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80">
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="main-nav-link px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#0A5C5A] shadow-xs transition-all">Home</button>
+        <button type="button" data-nav="about" onclick="navigateTo('about')" class="main-nav-link px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-[#0A5C5A] transition-all">About</button>
+        <button type="button" data-nav="story" onclick="navigateTo('story')" class="main-nav-link px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-[#0A5C5A] transition-all">Our Story</button>
+        <button type="button" data-nav="reviews" onclick="navigateTo('reviews')" class="main-nav-link px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-[#0A5C5A] transition-all">Reviews</button>
+        <button type="button" data-nav="help" onclick="navigateTo('help')" class="main-nav-link px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-[#0A5C5A] transition-all">Help &amp; FAQs</button>
+      </nav>
+
+      <!-- Separate Navigation Entry Points -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" id="sound-toggle-btn" onclick="toggleAlertSound()" title="Toggle Notification Sound" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+          🔊 Sound On
+        </button>
+        <button type="button" onclick="openPatientLoginPage()" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#eefaf9] hover:bg-[#d4f3f0] text-[#0A5C5A] border border-[#ade7e1] font-bold text-xs sm:text-sm transition-colors">
+          🐾 Patient Login
+        </button>
+        <button type="button" onclick="openDoctorLoginPage()" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-amber-300 border border-slate-700 font-bold text-xs sm:text-sm shadow-xs transition-colors">
+          🩺 Doctor Portal
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Multi-Page Sub-Navigation Bar -->
+    <nav aria-label="Mobile pages" class="md:hidden flex items-center justify-around border-t border-slate-200/80 bg-slate-50/90 px-2 py-1.5 text-xs">
+      <button type="button" data-nav="home" onclick="navigateTo('home')" class="main-nav-link px-2.5 py-1.5 rounded-lg font-extrabold bg-white text-[#0A5C5A] shadow-xs">Home</button>
+      <button type="button" data-nav="about" onclick="navigateTo('about')" class="main-nav-link px-2.5 py-1.5 rounded-lg font-bold text-slate-600">About</button>
+      <button type="button" data-nav="story" onclick="navigateTo('story')" class="main-nav-link px-2.5 py-1.5 rounded-lg font-bold text-slate-600">Story</button>
+      <button type="button" data-nav="reviews" onclick="navigateTo('reviews')" class="main-nav-link px-2.5 py-1.5 rounded-lg font-bold text-slate-600">Reviews</button>
+      <button type="button" data-nav="help" onclick="navigateTo('help')" class="main-nav-link px-2.5 py-1.5 rounded-lg font-bold text-slate-600">Help</button>
+    </nav>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT WRAPPER                                      -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ========================================================= -->
+    <!-- PAGE 1: HOME (CONSULTATION SERVICES & QUICK ACCESS)       -->
+    <!-- ========================================================= -->
+    <section id="view-home" class="space-y-10 sm:space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A5C5A] via-[#094b4a] to-[#0D2A3A] text-white p-6 sm:p-10 lg:p-12 shadow-lg">
+        <div class="relative z-10 max-w-3xl space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur border border-white/20 text-xs sm:text-sm font-semibold">
+            <span>🩺</span>
+            <span>Direct Veterinary Consultation • Personal Reply Within 1 Hour</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+            Trusted Veterinary Care for Your Pets &amp; Livestock, Anywhere.
+          </h1>
+
+          <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed max-w-2xl">
+            Consult directly with <strong>Dr. Priyanka Nehra</strong> and <strong>Dr. Indu Yadav</strong> (M.V.Sc. Scholars, LUVAS Hisar). Submit your case details &amp; verified UPI payment proof, and receive personalized treatment &amp; diet guidance inside your private HEALERS chat room within 1 hour.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#services-section" class="px-6 py-3.5 rounded-2xl bg-[#FF7E5F] hover:bg-[#f26c4b] text-white font-extrabold text-sm sm:text-base shadow-md transition-all">
+              Start New Consultation →
+            </a>
+            <button type="button" onclick="openPatientLoginPage()" class="px-5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm sm:text-base transition-all">
+              🐾 Patient Login (Existing Case)
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle Decorative Circles -->
+        <div class="hidden sm:block absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-[#22C55E]/10 pointer-events-none"></div>
+        <div class="hidden sm:block absolute right-24 -top-20 w-56 h-56 rounded-full bg-[#FF7E5F]/15 pointer-events-none"></div>
+      </div>
+
+      <!-- Dedicated Dual-Access Cards (Clear Separation for Patients vs Doctors) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Patient Portal Entry Card -->
+        <div class="rounded-3xl bg-white border-2 border-[#d4f3f0] p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eefaf9] text-[#0A5C5A] text-xs font-extrabold border border-[#ade7e1]">
+              <span>🐾</span>
+              <span>FOR PET PARENTS &amp; LIVESTOCK FARMERS</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-[#0D2A3A]">Patient Consultation Login</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Already submitted a case? Log in with your <strong>10-digit Mobile Number</strong> and <strong>4-digit PIN</strong> to read doctor replies, download prescriptions/feed charts, and send follow-up photos.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" onclick="openPatientLoginPage()" class="px-5 py-3 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors">
+              Open Patient Login →
+            </button>
+            <a href="#services-section" class="text-xs font-bold text-[#0A5C5A] hover:underline">
+              Or book a new case below ↓
+            </a>
+          </div>
+        </div>
+
+        <!-- Doctor Portal Entry Card -->
+        <div class="rounded-3xl bg-[#0F172A] border border-slate-800 p-6 shadow-md text-slate-100 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-xs font-extrabold border border-amber-400/30">
+              <span>🩺</span>
+              <span>RESTRICTED CLINIC STAFF ACCESS</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Veterinarian Clinical Console</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Dedicated workspace for <strong>Dr. Priyanka Nehra</strong> and <strong>Dr. Indu Yadav</strong> to audit 12-digit UPI UTR receipts, manage the live patient queue, and issue clinical guidance.
+            </p>
+          </div>
+          <div class="pt-1">
+            <button type="button" onclick="openDoctorLoginPage()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xs transition-colors">
+              Enter Doctor Login Portal →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Service Selection Cards -->
+      <div id="services-section" class="scroll-mt-24 space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0A5C5A]">Step 1 of 2 • Choose Consultation Category</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D2A3A]">How can HEALERS help your animal today?</h2>
+          <p class="text-sm sm:text-base text-slate-600">Select a category below to submit your verified payment &amp; case details and chat directly with our doctors inside the website within 1 hour.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Card 1: Farm Animals -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-[#0A5C5A] transition-all flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="w-14 h-14 rounded-2xl bg-[#f0fdf4] text-[#16a34a] flex items-center justify-center text-3xl border border-[#dcfce7]">🐄</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-[#eefaf9] text-[#0A5C5A] font-extrabold text-lg border border-[#d4f3f0]">₹50</span>
+              </div>
+              <div>
+                <h3 class="font-display text-xl font-bold text-[#0D2A3A] group-hover:text-[#0A5C5A] transition-colors">Farm Animals / पशुपालन परामर्श</h3>
+                <p class="text-xs font-semibold text-[#16a34a] mt-0.5">Cattle • Buffalo • Sheep • Goat / गाय • भैंस • भेड़ • बकरी</p>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Treat your livestock at the initial stage—timely guidance for fever, off-feed cases, mastitis, digestive upsets, wound care, and preventive herd health.
+              </p>
+            </div>
+            <button type="button" onclick="selectService('farm')" class="mt-6 w-full py-3.5 px-5 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-bold text-sm sm:text-base shadow-sm transition-colors flex items-center justify-center gap-2">
+              <span>Consult Now / परामर्श लें — ₹50</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Card 2: Pet Animals -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-[#0A5C5A] transition-all flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="w-14 h-14 rounded-2xl bg-[#fff5f2] text-[#ea6343] flex items-center justify-center text-3xl border border-[#ffe6df]">🐾</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-[#eefaf9] text-[#0A5C5A] font-extrabold text-lg border border-[#d4f3f0]">₹500</span>
+              </div>
+              <div>
+                <h3 class="font-display text-xl font-bold text-[#0D2A3A] group-hover:text-[#0A5C5A] transition-colors">Pet Animals</h3>
+                <p class="text-xs font-semibold text-[#ea6343] mt-0.5">Dogs • Cats • Birds • Rabbits • Exotic Pets</p>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Dedicated early-stage clinical triage, skin &amp; coat issues, post-surgical follow-ups, X-ray/blood report second opinions, and preventive care.
+              </p>
+            </div>
+            <button type="button" onclick="selectService('pet')" class="mt-6 w-full py-3.5 px-5 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-bold text-sm sm:text-base shadow-sm transition-colors flex items-center justify-center gap-2">
+              <span>Consult Now — ₹500</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Card 3: Feed Chart & Nutrition -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-[#0A5C5A] transition-all flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="w-14 h-14 rounded-2xl bg-[#eefaf9] text-[#0A5C5A] flex items-center justify-center text-3xl border border-[#d4f3f0]">🌾</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-[#eefaf9] text-[#0A5C5A] font-extrabold text-lg border border-[#d4f3f0]">₹300</span>
+              </div>
+              <div>
+                <h3 class="font-display text-xl font-bold text-[#0D2A3A] group-hover:text-[#0A5C5A] transition-colors">Feed Chart &amp; Nutrition / आहार चार्ट एवं पोषण</h3>
+                <p class="text-xs font-semibold text-[#0A5C5A] mt-0.5">Balanced Ration &amp; Diet / संतुलित आहार एवं राशन योजना</p>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Customized feeding schedules for lactating dairy animals, calf/puppy growth, pregnancy nutrition, weight control, and therapeutic recovery diets.
+              </p>
+            </div>
+            <button type="button" onclick="selectService('feed')" class="mt-6 w-full py-3.5 px-5 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-bold text-sm sm:text-base shadow-sm transition-colors flex items-center justify-center gap-2">
+              <span>Consult Now / आहार चार्ट बनवाएं — ₹300</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Explore Links to About, Our Story & Help Pages -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button type="button" onclick="navigateTo('about')" class="text-left rounded-2xl bg-white border border-slate-200 hover:border-[#0A5C5A] p-5 shadow-xs transition-all space-y-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A5C5A]">Meet the Doctors</span>
+          <h3 class="font-bold text-base text-[#0D2A3A]">About HEALERS &amp; Specialists →</h3>
+          <p class="text-xs text-slate-600">Learn about Dr. Priyanka Nehra, Dr. Indu Yadav, and our clinical consultation standards.</p>
+        </button>
+
+        <button type="button" onclick="navigateTo('story')" class="text-left rounded-2xl bg-white border border-slate-200 hover:border-[#0A5C5A] p-5 shadow-xs transition-all space-y-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#ea6343]">Our Mission</span>
+          <h3 class="font-bold text-base text-[#0D2A3A]">Our Story: From LUVAS Hisar →</h3>
+          <p class="text-xs text-slate-600">How late-night hostel discussions became a mission to reach every farm and pet home.</p>
+        </button>
+
+        <button type="button" onclick="navigateTo('reviews')" class="text-left rounded-2xl bg-white border border-slate-200 hover:border-[#0A5C5A] p-5 shadow-xs transition-all space-y-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Owner Feedback</span>
+          <h3 class="font-bold text-base text-[#0D2A3A]">Patient Ratings &amp; Reviews →</h3>
+          <p class="text-xs text-slate-600">Read real recovery stories or rate your consultation experience with our doctors.</p>
+        </button>
+
+        <button type="button" onclick="navigateTo('help')" class="text-left rounded-2xl bg-white border border-slate-200 hover:border-[#0A5C5A] p-5 shadow-xs transition-all space-y-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">Step-by-Step Guide</span>
+          <h3 class="font-bold text-base text-[#0D2A3A]">Help &amp; Frequently Asked Questions →</h3>
+          <p class="text-xs text-slate-600">Answers on UPI UTR verification, 1-hour reply guarantee, 7-day chat, and emergencies.</p>
+        </button>
+      </div>
+
+      <!-- Clinical & Teleconsultation Disclaimer -->
+      <footer id="disclaimer-section" class="scroll-mt-24 rounded-2xl bg-[#fff5f2]/80 border border-[#ffe6df] p-5 sm:p-6 text-xs sm:text-sm text-[#0D2A3A] space-y-3">
+        <div class="font-bold flex items-center gap-2 text-[#0D2A3A]">
+          <span>⚠️ HEALERS Veterinary Teleconsultation Disclaimer</span>
+        </div>
+        <p class="leading-relaxed text-slate-700">
+          Online consultations provided by Dr. Priyanka Nehra and Dr. Indu Yadav inside <strong>HEALERS</strong> are intended for early-stage clinical triage, preventive healthcare, nutritional planning, second opinions, and follow-up guidance. <strong>In case of life-threatening emergencies</strong> (such as severe trauma, road accidents, acute poisoning, bloat/choking, dystocia, or severe breathing distress), please take your animal to the nearest veterinary hospital or polyclinic immediately.
+        </p>
+        <div class="pt-3 border-t border-[#ffe6df] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-700">
+          <div class="flex items-center gap-2.5">
+            <img
+              src="Gemini_Generated_Image_rzzoa2rzzoa2rzzo.png"
+              alt="HEALERS Logo"
+              onerror="this.onerror=null;this.src='https://placehold.co/64x64/eefaf9/0A5C5A?text=H';"
+              class="w-7 h-7 rounded-lg object-contain bg-white border border-slate-200 p-0.5"
+            />
+            <span class="font-bold text-[#0D2A3A]">HEALERS — Online Veterinary Consultation Portal</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="navigateTo('about')" class="font-bold text-slate-700 hover:text-[#0A5C5A]">About</button>
+            <span>•</span>
+            <button type="button" onclick="navigateTo('story')" class="font-bold text-slate-700 hover:text-[#0A5C5A]">Our Story</button>
+            <span>•</span>
+            <button type="button" onclick="navigateTo('reviews')" class="font-bold text-slate-700 hover:text-[#0A5C5A]">Reviews</button>
+            <span>•</span>
+            <button type="button" onclick="navigateTo('help')" class="font-bold text-slate-700 hover:text-[#0A5C5A]">Help &amp; FAQs</button>
+            <span>•</span>
+            <button type="button" onclick="openPatientLoginPage()" class="font-bold text-[#0A5C5A] hover:underline">Patient Login</button>
+            <span>•</span>
+            <button type="button" onclick="openDoctorLoginPage()" class="font-bold text-slate-800 hover:underline">Doctor Portal</button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 2: ABOUT HEALERS & VETERINARY SPECIALISTS            -->
+    <!-- ========================================================= -->
+    <section id="view-about" class="hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#0A5C5A] font-semibold text-sm shadow-xs transition-colors">
+          ← Back to Home
+        </button>
+        <span class="px-3 py-1 rounded-full bg-[#eefaf9] text-[#0A5C5A] border border-[#ade7e1] text-xs font-extrabold uppercase tracking-wider">
+          Meet Your Veterinarians • LUVAS Hisar Scholars
+        </span>
+      </div>
+
+      <!-- About Header Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#0A5C5A]">About HEALERS</span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D2A3A]">Dedicated Veterinary Doctors Behind HEALERS</h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+          <strong>HEALERS</strong> is founded and operated directly by two postgraduate veterinary doctors from <strong>Lala Lajpat Rai University of Veterinary and Animal Sciences (LUVAS), Hisar</strong>. Every consultation, X-ray/lab review, and feed formulation is handled personally by us—never outsourced to bots or call centers.
+        </p>
+      </div>
+
+      <!-- Two Doctor Profile Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Profile 1: Dr. Priyanka Nehra -->
+        <article class="bg-white rounded-3xl border-2 border-[#d4f3f0] p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-start gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0A5C5A] to-[#0D2A3A] text-white flex items-center justify-center text-2xl font-extrabold shrink-0 shadow-xs">
+                PN
+              </div>
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#eefaf9] text-[#0A5C5A] border border-[#ade7e1] text-[11px] font-extrabold uppercase tracking-wider">
+                  Co-Founder &amp; Veterinary Specialist
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#0D2A3A] mt-1">Dr. Priyanka Nehra</h2>
+                <p class="text-xs sm:text-sm font-bold text-[#0A5C5A]">M.V.Sc. Scholar — Veterinary Public Health &amp; Epidemiology (LUVAS, Hisar)</p>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Specializes in preventive herd health, infectious disease control, zoonotic risk management, and balanced clinical nutrition for dairy cattle, buffaloes, small ruminants, and companion animals. Dedicated to helping farmers catch early symptoms before milk yield or animal health declines.
+            </p>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs text-slate-700">
+              <p class="font-extrabold text-[#0D2A3A] uppercase tracking-wider">Core Clinical Focus Areas:</p>
+              <ul class="space-y-1.5">
+                <li>• Early-stage livestock medicine, fever, mastitis &amp; digestive disorders</li>
+                <li>• Herd vaccination, deworming schedules &amp; biosecurity planning</li>
+                <li>• Custom lactation, pregnancy &amp; growth feed ration formulation</li>
+                <li>• Preventive pet health, immunity &amp; therapeutic diet guidance</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="selectService('farm')" class="px-4 py-2.5 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-bold text-xs shadow-xs transition-colors">
+              Consult Farm Case (₹50) →
+            </button>
+            <button type="button" onclick="selectService('feed')" class="px-4 py-2.5 rounded-xl bg-[#eefaf9] hover:bg-[#d4f3f0] text-[#0A5C5A] border border-[#ade7e1] font-bold text-xs transition-colors">
+              Request Feed Chart (₹300) →
+            </button>
+          </div>
+        </article>
+
+        <!-- Profile 2: Dr. Indu Yadav -->
+        <article class="bg-white rounded-3xl border-2 border-[#ffe6df] p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-start gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ea6343] to-[#0D2A3A] text-white flex items-center justify-center text-2xl font-extrabold shrink-0 shadow-xs">
+                IY
+              </div>
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fff5f2] text-[#ea6343] border border-[#ffe6df] text-[11px] font-extrabold uppercase tracking-wider">
+                  Co-Founder &amp; Veterinary Specialist
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#0D2A3A] mt-1">Dr. Indu Yadav</h2>
+                <p class="text-xs sm:text-sm font-bold text-[#ea6343]">M.V.Sc. Scholar — Veterinary Surgery &amp; Radiology (LUVAS, Hisar)</p>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Specializes in surgical triage, wound &amp; fracture management, diagnostic imaging interpretation (X-ray &amp; ultrasound second opinions), and post-operative recovery care for both companion pets and farm animals. Committed to guiding owners clearly through complex clinical reports and recovery protocols.
+            </p>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs text-slate-700">
+              <p class="font-extrabold text-[#0D2A3A] uppercase tracking-wider">Core Clinical Focus Areas:</p>
+              <ul class="space-y-1.5">
+                <li>• X-ray, ultrasound &amp; diagnostic imaging second opinions</li>
+                <li>• Wound care, abscess management, lameness &amp; orthopedic triage</li>
+                <li>• Post-surgical dressing, pain management &amp; recovery monitoring</li>
+                <li>• Companion pet clinical consultations (dogs, cats &amp; exotics)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="selectService('pet')" class="px-4 py-2.5 rounded-xl bg-[#ea6343] hover:bg-[#d95334] text-white font-bold text-xs shadow-xs transition-colors">
+              Consult Pet Case (₹500) →
+            </button>
+            <button type="button" onclick="selectService('farm')" class="px-4 py-2.5 rounded-xl bg-[#fff5f2] hover:bg-[#ffe6df] text-[#ea6343] border border-[#ffd2c6] font-bold text-xs transition-colors">
+              Farm Surgical / Wound Triage →
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Consultation Tiers Summary -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+        <h3 class="text-lg font-extrabold text-[#0D2A3A]">Our 3 Transparent Consultation Tiers</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="rounded-2xl bg-[#f0fdf4] border border-[#dcfce7] p-4 space-y-1">
+            <p class="font-extrabold text-[#16a34a]">🐄 Farm Animals — ₹50</p>
+            <p class="text-slate-700">Affordable early-stage clinical advice for cattle, buffalo, sheep, goat &amp; poultry with 7 days free chat.</p>
+          </div>
+          <div class="rounded-2xl bg-[#eefaf9] border border-[#d4f3f0] p-4 space-y-1">
+            <p class="font-extrabold text-[#0A5C5A]">🌾 Feed Chart &amp; Nutrition — ₹300</p>
+            <p class="text-slate-700">Tailored daily ration &amp; diet plan based on species, body weight, milk yield, pregnancy, or recovery needs.</p>
+          </div>
+          <div class="rounded-2xl bg-[#fff5f2] border border-[#ffe6df] p-4 space-y-1">
+            <p class="font-extrabold text-[#ea6343]">🐾 Pet Animals — ₹500</p>
+            <p class="text-slate-700">Comprehensive consultation, report/X-ray review, and 7-day follow-up chat for dogs, cats &amp; exotic pets.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 4: PATIENT RATINGS & REVIEWS                         -->
+    <!-- ========================================================= -->
+    <section id="view-reviews" class="hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#0A5C5A] font-semibold text-sm shadow-xs transition-colors">
+          ← Back to Home
+        </button>
+        <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold uppercase tracking-wider">
+          Verified Owner Experiences • Live Ratings
+        </span>
+      </div>
+
+      <!-- Rating Overview Banner -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0A5C5A]">Patient &amp; Farmer Feedback</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D2A3A]">Rate &amp; Review Your HEALERS Experience</h1>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Your feedback helps fellow pet parents and livestock farmers choose timely veterinary care—and helps <strong>Dr. Priyanka Nehra</strong> and <strong>Dr. Indu Yadav</strong> keep improving.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-[#eefaf9] border border-[#d4f3f0] px-6 py-4 text-center shrink-0 w-full md:w-auto">
+          <div class="flex items-center justify-center gap-1.5 text-amber-400 text-2xl" aria-label="Average Star Rating">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <p class="text-2xl font-extrabold text-[#0D2A3A] mt-1"><span id="reviews-avg-score">5.0</span> <span class="text-sm font-semibold text-slate-500">/ 5.0</span></p>
+          <p class="text-xs font-semibold text-[#0A5C5A]"><span id="reviews-total-count">0</span> Owner Review(s)</p>
+        </div>
+      </div>
+
+      <!-- Split Grid: Write a Review Form + Live Community Reviews Feed -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Submit Review Card -->
+        <form id="review-submit-form" onsubmit="handleReviewSubmit(event)" class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-lg font-extrabold text-[#0D2A3A]">Write a Review</h2>
+            <p class="text-xs text-slate-500">Tap the stars below to rate your consultation &amp; share how your animal is doing.</p>
+          </div>
+
+          <!-- Interactive 1-5 Star Picker -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700">Your Rating <span class="text-red-500">*</span></label>
+            <div id="star-rating-picker" class="flex items-center gap-1.5">
+              <button type="button" data-star="1" onclick="setReviewRating(1)" aria-label="1 Star" class="review-star-btn text-3xl leading-none text-amber-400 hover:scale-110 transition-transform">★</button>
+              <button type="button" data-star="2" onclick="setReviewRating(2)" aria-label="2 Stars" class="review-star-btn text-3xl leading-none text-amber-400 hover:scale-110 transition-transform">★</button>
+              <button type="button" data-star="3" onclick="setReviewRating(3)" aria-label="3 Stars" class="review-star-btn text-3xl leading-none text-amber-400 hover:scale-110 transition-transform">★</button>
+              <button type="button" data-star="4" onclick="setReviewRating(4)" aria-label="4 Stars" class="review-star-btn text-3xl leading-none text-amber-400 hover:scale-110 transition-transform">★</button>
+              <button type="button" data-star="5" onclick="setReviewRating(5)" aria-label="5 Stars" class="review-star-btn text-3xl leading-none text-amber-400 hover:scale-110 transition-transform">★</button>
+              <span id="review-star-label" class="ml-2 text-xs font-extrabold text-[#0A5C5A]">5 / 5 — Excellent</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="reviewOwnerName" class="block text-xs font-bold text-slate-700 mb-1">Your Name <span class="text-red-500">*</span></label>
+            <input type="text" id="reviewOwnerName" required placeholder="e.g., Sunita Devi / Rahul Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0A5C5A] focus:ring-2 focus:ring-[#0A5C5A]/20 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reviewServiceType" class="block text-xs font-bold text-slate-700 mb-1">Consultation Category</label>
+              <select id="reviewServiceType" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:border-[#0A5C5A] outline-none">
+                <option value="Farm Animals (₹50)">🐄 Farm Animals (₹50)</option>
+                <option value="Pet Animals (₹500)">🐾 Pet Animals (₹500)</option>
+                <option value="Feed Chart & Nutrition (₹300)">🌾 Feed Chart &amp; Nutrition (₹300)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="reviewAnimalSpecies" class="block text-xs font-bold text-slate-700 mb-1">Animal / Pet <span class="text-red-500">*</span></label>
+              <input type="text" id="reviewAnimalSpecies" required placeholder="e.g., Murrah Buffalo / Labrador" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-[#0A5C5A] outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="reviewLocation" class="block text-xs font-bold text-slate-700 mb-1">Village / City (Optional)</label>
+            <input type="text" id="reviewLocation" placeholder="e.g., Hisar, Haryana" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-[#0A5C5A] outline-none" />
+          </div>
+
+          <div>
+            <label for="reviewComment" class="block text-xs font-bold text-slate-700 mb-1">Your Review &amp; Recovery Experience <span class="text-red-500">*</span></label>
+            <textarea id="reviewComment" rows="4" required placeholder="Share how fast the doctor replied, how clear the prescription or feed chart was, and how your animal recovered..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0A5C5A] focus:ring-2 focus:ring-[#0A5C5A]/20 outline-none"></textarea>
+          </div>
+
+          <p id="review-form-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
+
+          <button type="submit" id="submit-review-btn" class="w-full py-3 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-extrabold text-sm shadow-xs transition-colors">
+            Publish Review ★
+          </button>
+        </form>
+
+        <!-- Right: Published Reviews List -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-[#0D2A3A]">Recent Owner Reviews</h2>
+            <span class="text-xs font-semibold text-slate-500">Live updates from HEALERS owners</span>
+          </div>
+
+          <div id="reviews-list-container" class="space-y-3.5">
+            <!-- Live reviews rendered here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 5: HELP & FREQUENTLY ASKED QUESTIONS (FAQs)          -->
+    <!-- ========================================================= -->
+    <!-- PAGE 3: OUR STORY                                         -->
+    <!-- ========================================================= -->
+    <section id="view-story" class="hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#0A5C5A] font-semibold text-sm shadow-xs transition-colors">
+          ← Back to Home
+        </button>
+        <span class="px-3 py-1 rounded-full bg-[#fff5f2] text-[#ea6343] border border-[#ffe6df] text-xs font-extrabold uppercase tracking-wider">
+          Our Story • Healing Beyond Boundaries
+        </span>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8">
+        <div class="max-w-3xl space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0A5C5A]">Where HEALERS Began</span>
+          <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-[#0D2A3A] leading-tight">
+            Serving Every Patient, Everywhere — Beyond Hospital Gates
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            As postgraduate veterinary scholars at <strong>LUVAS, Hisar</strong>, we witnessed a painful truth every day in the clinics: countless pets and farm animals suffer not from untreatable illnesses, but because timely, qualified veterinary guidance arrives too late.
+          </p>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            A dairy farmer in a remote village often hesitates to travel miles at the first sign of a drop in milk yield or mild fever; a pet parent late at night worries over a lab report or post-operative wound without knowing whether it needs urgent care or simple home management.
+          </p>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            Born from late-night hostel discussions and a shared promise to carry veterinary care beyond hospital walls, <strong>HEALERS</strong> bridges the distance between rural farms, busy homes, and specialist insight. Every single case is reviewed personally by <strong>Dr. Priyanka Nehra</strong> and <strong>Dr. Indu Yadav</strong> inside our secure consultation portal, with a dedicated response within one hour.
+          </p>
+        </div>
+
+        <!-- Story Milestones -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-[#0A5C5A] text-white text-xs font-extrabold">01 • Early Intervention</span>
+            <h3 class="font-bold text-base text-[#0D2A3A]">Catching Illness Before It Escalates</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Affordable ₹50 livestock consultations encourage farmers to seek professional guidance at the very first symptom rather than waiting until an animal stops eating completely.</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-[#FF7E5F] text-white text-xs font-extrabold">02 • Science-Backed Nutrition</span>
+            <h3 class="font-bold text-base text-[#0D2A3A]">Preventive Care Through Diet</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Over half of metabolic and productivity issues in dairy animals and pets trace back to imbalanced feeding. Our custom feed charts bring clinical nutrition directly to your barn or kitchen.</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-[#0D2A3A] text-white text-xs font-extrabold">03 • Continuous Follow-Up</span>
+            <h3 class="font-bold text-base text-[#0D2A3A]">7 Days of Direct Support</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Recovery does not end with one message. Every consultation includes 7 full days of free follow-up chat inside HEALERS so we can track your animal's recovery together.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button type="button" onclick="selectService('farm')" class="px-6 py-3 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-extrabold text-sm shadow-xs transition-colors">
+            Consult With Us Today →
+          </button>
+          <button type="button" onclick="navigateTo('help')" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-colors">
+            View Help &amp; FAQs →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 4: HELP & FREQUENTLY ASKED QUESTIONS (FAQs)          -->
+    <!-- ========================================================= -->
+    <section id="view-help" class="hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#0A5C5A] font-semibold text-sm shadow-xs transition-colors">
+          ← Back to Home
+        </button>
+        <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-extrabold uppercase tracking-wider">
+          Help Center &amp; Site Guide
+        </span>
+      </div>
+
+      <!-- How HEALERS Works (4 Simple Steps) -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0A5C5A]">Step-by-Step Walkthrough</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D2A3A]">How the HEALERS Consultation Portal Works</h1>
+          <p class="text-sm text-slate-600">Follow these four simple steps to submit a case, verify payment, and chat with your veterinarian.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-[#eefaf9] border border-[#d4f3f0] p-4 space-y-1.5">
+            <span class="w-7 h-7 rounded-full bg-[#0A5C5A] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <h3 class="font-bold text-sm text-[#0D2A3A]">Choose Service &amp; Fill Profile</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">Select Farm Animals (₹50), Feed Chart (₹300), or Pet Animals (₹500). Enter animal details, pregnancy/vaccination status, previous medicines, and speak or type symptoms.</p>
+          </div>
+
+          <div class="rounded-2xl bg-[#eefaf9] border border-[#d4f3f0] p-4 space-y-1.5">
+            <span class="w-7 h-7 rounded-full bg-[#0A5C5A] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+            <h3 class="font-bold text-sm text-[#0D2A3A]">Pay via UPI &amp; Upload Proof</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">Scan the verified Clinic QR code via GPay, PhonePe, or Paytm, enter your exact 12-digit UPI UTR number, and attach your payment receipt screenshot.</p>
+          </div>
+
+          <div class="rounded-2xl bg-[#eefaf9] border border-[#d4f3f0] p-4 space-y-1.5">
+            <span class="w-7 h-7 rounded-full bg-[#0A5C5A] text-white text-xs font-extrabold flex items-center justify-center">3</span>
+            <h3 class="font-bold text-sm text-[#0D2A3A]">Receive Reply Within 1 Hour</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">Our doctors audit your UTR receipt and review your animal's photos &amp; history, posting personalized clinical guidance or a feed chart inside your private chat room within 1 hour.</p>
+          </div>
+
+          <div class="rounded-2xl bg-[#eefaf9] border border-[#d4f3f0] p-4 space-y-1.5">
+            <span class="w-7 h-7 rounded-full bg-[#0A5C5A] text-white text-xs font-extrabold flex items-center justify-center">4</span>
+            <h3 class="font-bold text-sm text-[#0D2A3A]">7 Days Free Follow-Up Chat</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">Log back in anytime using your 10-digit Mobile Number + 4-digit PIN on <strong>Patient Login</strong> to ask follow-up questions free for 7 days.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frequently Asked Questions Accordion -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="space-y-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0A5C5A]">Frequently Asked Questions</span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#0D2A3A]">Common Questions About HEALERS &amp; How It Works</h2>
+        </div>
+
+        <div class="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden">
+          <details open class="group p-4 sm:p-5 bg-white">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-[#0D2A3A] list-none">
+              <span>1. How long does it take for a doctor to reply after I submit my case?</span>
+              <span class="text-[#0A5C5A] font-extrabold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Every verified consultation is reviewed personally by <strong>Dr. Priyanka Nehra</strong> or <strong>Dr. Indu Yadav</strong>, and you receive your initial clinical reply or feed chart inside your private HEALERS chat room <strong>within 1 hour</strong> of submission.
+            </p>
+          </details>
+
+          <details class="group p-4 sm:p-5 bg-white">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-[#0D2A3A] list-none">
+              <span>2. Why do I need to enter a 12-digit UPI UTR number and upload a payment screenshot?</span>
+              <span class="text-[#0A5C5A] font-extrabold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              When you pay via GPay, PhonePe, Paytm, or any UPI app, your transaction receipt generates a <strong>12-digit numeric UTR / UPI Reference ID</strong>. Entering that 12-digit UTR along with a clear payment screenshot prevents accidental or fake submissions and allows our doctors to verify your payment immediately inside the Clinical Console before sending prescriptions.
+            </p>
+          </details>
+
+          <details class="group p-4 sm:p-5 bg-white">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-[#0D2A3A] list-none">
+              <span>3. How do I reopen my chat room later on my phone or another device?</span>
+              <span class="text-[#0A5C5A] font-extrabold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Tap <strong>🐾 Patient Login</strong> in the top navigation bar and enter the <strong>10-digit Mobile Number</strong> and <strong>4-digit Chat PIN</strong> you created while submitting your form. All your past and active cases will load automatically without needing WhatsApp or external apps.
+            </p>
+          </details>
+
+          <details class="group p-4 sm:p-5 bg-white">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-[#0D2A3A] list-none">
+              <span>4. How does the 7-day free follow-up chat rule work?</span>
+              <span class="text-[#0A5C5A] font-extrabold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              From the moment you submit a consultation, you can send unlimited follow-up updates, progress photos, and questions inside that case room <strong>free for 7 days</strong>. After 7 days, your complete chat history, prescriptions, and feed charts remain <strong>permanently saved</strong> for you to read anytime, while starting a new clinical discussion requires booking a fresh consultation.
+            </p>
+          </details>
+
+          <details class="group p-4 sm:p-5 bg-white">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-[#0D2A3A] list-none">
+              <span>5. Can I speak my animal's symptoms in Hindi instead of typing?</span>
+              <span class="text-[#0A5C5A] font-extrabold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Yes! On the consultation intake form and inside the chat box, select <strong>🇮🇳 हिंदी / Hinglish</strong> (or English) and tap the <strong>🎙️ Speak Symptoms</strong> microphone button. Allow microphone permission in Chrome when prompted and speak naturally—your words will appear in the box automatically.
+            </p>
+          </details>
+
+          <details class="group p-4 sm:p-5 bg-white">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-[#0D2A3A] list-none">
+              <span>6. What photos or reports should I attach for the most accurate advice?</span>
+              <span class="text-[#0A5C5A] font-extrabold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Attach clear daylight photos of the affected area, swelling, posture, skin lesion, or eye/mucous membrane, along with photos of any <strong>previous medicine bottles/vials</strong> already given and any blood, X-ray, or ultrasound reports. All photos are automatically compressed on your phone for fast upload.
+            </p>
+          </details>
+
+          <details class="group p-4 sm:p-5 bg-white">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-[#0D2A3A] list-none">
+              <span>7. When should I take my animal to a physical veterinary hospital instead?</span>
+              <span class="text-[#0A5C5A] font-extrabold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Teleconsultation is ideal for early symptoms, second opinions, post-op checkups, and nutrition planning. If your animal has a <strong>life-threatening emergency</strong>—such as severe road accident trauma, heavy bleeding, acute bloat/choking, poisoning, difficulty breathing, or calving/whelping dystocia—visit your nearest veterinary hospital immediately.
+            </p>
+          </details>
+        </div>
+
+        <div class="rounded-2xl bg-[#eefaf9] border border-[#d4f3f0] p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-0.5">
+            <p class="font-extrabold text-sm text-[#0D2A3A]">Ready to consult with Dr. Priyanka Nehra or Dr. Indu Yadav?</p>
+            <p class="text-xs text-slate-600">Select your animal category and start your consultation in under 2 minutes.</p>
+          </div>
+          <button type="button" onclick="selectService('farm')" class="px-5 py-3 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-extrabold text-xs sm:text-sm shadow-xs transition-colors">
+            Start New Consultation →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: CONSULTATION INTAKE & STRICT PAYMENT VERIFICATION -->
+    <!-- ========================================================= -->
+    <section id="view-form" class="hidden max-w-3xl mx-auto space-y-6">
+
+      <!-- Back Button & Progress Indicator -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-brand-700 hover:border-brand-600 font-semibold text-sm shadow-sm transition-all">
+          <span>← Back to Services</span>
+        </button>
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-3 py-1.5 rounded-full border border-brand-100">
+          Step 2 of 2 • Case Intake &amp; Verified Payment
+        </span>
+      </div>
+
+      <!-- Form Card -->
+      <form id="consultation-form" onsubmit="handleFormSubmit(event)" novalidate class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-8">
+
+        <!-- In-Site Communication Notice -->
+        <div class="rounded-2xl bg-brand-50 border border-brand-200 p-4 flex items-start gap-3">
+          <span class="text-xl">🔒</span>
+          <div class="text-xs sm:text-sm text-brand-950 space-y-0.5">
+            <p class="font-bold">100% On-Site Consultation Room + Payment Verification</p>
+            <p class="text-brand-800">Every case requires a valid <strong>12-digit numeric UPI UTR/Reference number</strong> and a <strong>payment screenshot</strong>. Doctors verify your payment inside the HEALERS Clinical Console before issuing clinical advice.</p>
+          </div>
+        </div>
+
+        <!-- Category Switcher Pills -->
+        <div class="space-y-3 border-b border-slate-100 pb-6">
+          <label class="block text-sm font-bold text-slate-900">Selected Consultation Service / चयनित परामर्श सेवा (Tap to switch)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="service-pills">
+            <button type="button" data-service="farm" onclick="selectService('farm', false)" class="service-pill p-3.5 rounded-xl border text-left transition-all">
+              <div class="flex items-center justify-between font-bold text-sm">
+                <span>🐄 Farm Animals / पशुपालन</span>
+                <span>₹50</span>
+              </div>
+              <span class="block text-xs opacity-80 mt-0.5">Livestock &amp; Poultry / गाय, भैंस, बकरी</span>
+            </button>
+
+            <button type="button" data-service="pet" onclick="selectService('pet', false)" class="service-pill p-3.5 rounded-xl border text-left transition-all">
+              <div class="flex items-center justify-between font-bold text-sm">
+                <span>🐾 Pet Animals</span>
+                <span>₹500</span>
+              </div>
+              <span class="block text-xs opacity-80 mt-0.5">Dogs, Cats &amp; Birds</span>
+            </button>
+
+            <button type="button" data-service="feed" onclick="selectService('feed', false)" class="service-pill p-3.5 rounded-xl border text-left transition-all">
+              <div class="flex items-center justify-between font-bold text-sm">
+                <span>🌾 Feed Chart / आहार चार्ट</span>
+                <span>₹300</span>
+              </div>
+              <span class="block text-xs opacity-80 mt-0.5">Ration &amp; Diet / संतुलित पोषण</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 1: Owner Details & Private Chat PIN -->
+        <div class="space-y-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-extrabold flex items-center justify-center">1</span>
+            <span id="sec1-heading">Owner Details &amp; Chat Credentials</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="ownerName" id="lbl-ownerName" class="block text-sm font-semibold text-slate-700 mb-1">Owner Full Name <span class="text-red-500">*</span></label>
+              <input type="text" id="ownerName" name="ownerName" required placeholder="e.g., Ramesh Kumar" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm" />
+            </div>
+
+            <div>
+              <label for="ownerMobile" id="lbl-ownerMobile" class="block text-sm font-semibold text-slate-700 mb-1">Mobile Number <span class="text-red-500">*</span></label>
+              <input type="tel" id="ownerMobile" name="ownerMobile" required maxlength="10" pattern="\d{10}" inputmode="numeric" placeholder="10-digit mobile no." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm font-mono" />
+            </div>
+
+            <div>
+              <label for="accessPin" id="lbl-accessPin" class="block text-sm font-semibold text-slate-700 mb-1">Create 4-Digit PIN <span class="text-red-500">*</span></label>
+              <input type="text" id="accessPin" name="accessPin" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="e.g., 2580" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm font-mono tracking-widest" />
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">Use your <strong>10-digit Mobile Number + 4-digit PIN</strong> on the <strong>Patient Login</strong> page anytime to reopen your private HEALERS chat room on any phone.</p>
+
+          <div>
+            <label for="areaLocation" id="lbl-areaLocation" class="block text-sm font-semibold text-slate-700 mb-1">Area / Location (Village, Town/City, State) <span class="text-red-500">*</span></label>
+            <input type="text" id="areaLocation" name="areaLocation" required placeholder="e.g., Hisar, Haryana" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- Section 2: Animal Details (Single Non-Repeated Block) -->
+        <div class="space-y-4 border-t border-slate-100 pt-6">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-extrabold flex items-center justify-center">2</span>
+            <span id="sec2-heading">Animal Profile &amp; Health History</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="speciesBreed" id="lbl-speciesBreed" class="block text-sm font-semibold text-slate-700 mb-1">Species &amp; Breed <span class="text-red-500">*</span></label>
+              <input type="text" id="speciesBreed" name="speciesBreed" required placeholder="e.g., Labrador Dog / Persian Cat" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm" />
+            </div>
+
+            <div>
+              <label for="ageWeight" id="lbl-ageWeight" class="block text-sm font-semibold text-slate-700 mb-1">Age &amp; Approximate Body Weight <span class="text-red-500">*</span></label>
+              <input type="text" id="ageWeight" name="ageWeight" required placeholder="e.g., 3 Years, ~24 kg" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm" />
+            </div>
+          </div>
+
+          <!-- Gender Radio Buttons -->
+          <div>
+            <span id="lbl-gender" class="block text-sm font-semibold text-slate-700 mb-2">Gender <span class="text-red-500">*</span></span>
+            <div class="grid grid-cols-3 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="gender" value="Male" required class="peer sr-only" />
+                <div id="opt-gender-male" class="p-3 rounded-xl border border-slate-300 text-center text-sm font-medium text-slate-700 peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-checked:font-bold transition-all">
+                  Male
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="gender" value="Female" required class="peer sr-only" />
+                <div id="opt-gender-female" class="p-3 rounded-xl border border-slate-300 text-center text-sm font-medium text-slate-700 peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-checked:font-bold transition-all">
+                  Female
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="gender" value="Neutered / Spayed" required class="peer sr-only" />
+                <div id="opt-gender-neutered" class="p-3 rounded-xl border border-slate-300 text-center text-sm font-medium text-slate-700 peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-checked:font-bold transition-all">
+                  Neutered / Spayed
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Spaced & Organized Health History Cards (Appears Just Once) -->
+          <div class="pt-3 space-y-5">
+            <!-- 1. Vaccination History -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="vaccinationStatus" id="lbl-vaccination" class="block text-sm font-bold text-slate-800">💉 Vaccination History <span class="text-red-500">*</span></label>
+                <span class="text-[11px] font-semibold text-slate-500">FMD / HS / BQ / Rabies / DHPPi</span>
+              </div>
+              <select id="vaccinationStatus" name="vaccinationStatus" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm">
+                <option value="">Select vaccination history...</option>
+                <option value="Up to date (All scheduled vaccines given)">Up to date (All scheduled vaccines given)</option>
+                <option value="Partially vaccinated">Partially vaccinated</option>
+                <option value="Not vaccinated">Not vaccinated</option>
+                <option value="Unknown / Not sure">Unknown / Not sure</option>
+              </select>
+            </div>
+
+            <!-- 2. Deworming History -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="dewormingStatus" id="lbl-deworming" class="block text-sm font-bold text-slate-800">🪱 Deworming History <span class="text-red-500">*</span></label>
+                <span class="text-[11px] font-semibold text-slate-500">Last internal parasite dose</span>
+              </div>
+              <select id="dewormingStatus" name="dewormingStatus" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm">
+                <option value="">Select deworming history...</option>
+                <option value="Within last 3 months">Within last 3 months</option>
+                <option value="3–6 months ago">3–6 months ago</option>
+                <option value="Overdue (More than 6 months / Never done)">Overdue (More than 6 months / Never done)</option>
+                <option value="Unknown / Not sure">Unknown / Not sure</option>
+              </select>
+            </div>
+
+            <!-- 3. Pregnancy / Lactation Status -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="pregnancyStatus" id="lbl-pregnancy" class="block text-sm font-bold text-slate-800">🤰 Pregnancy / Lactation Status <span class="text-red-500">*</span></label>
+                <span class="text-[11px] font-semibold text-slate-500">Essential for medicine safety</span>
+              </div>
+              <select id="pregnancyStatus" name="pregnancyStatus" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm">
+                <option value="">Select pregnancy / lactation status...</option>
+                <option value="Not Pregnant (Empty)">Not Pregnant (Empty)</option>
+                <option value="Pregnant — Early (1st Trimester)">Pregnant — Early (1st Trimester)</option>
+                <option value="Pregnant — Mid (2nd Trimester)">Pregnant — Mid (2nd Trimester)</option>
+                <option value="Pregnant — Advanced (3rd Trimester)">Pregnant — Advanced (3rd Trimester)</option>
+                <option value="Recently Calved / Whelped / Lactating">Recently Calved / Whelped / Lactating</option>
+                <option value="Not Applicable (Male / Neutered)">Not Applicable (Male / Neutered)</option>
+                <option value="Unknown / Not Checked">Unknown / Not Checked</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Previous Medication / Treatment Given (Text + Optional Photos) -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div>
+              <label for="previousMedication" id="lbl-prevMed" class="block text-sm font-semibold text-slate-800 mb-1">💊 Previous Medication / Treatment Given (Optional)</label>
+              <input type="text" id="previousMedication" name="previousMedication" placeholder="e.g., Bolus Meloxicam, Inj. Oxytetracycline, herbal remedies, or 'None given yet'" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="medicationPhotos" id="lbl-medPhotos" class="block text-xs font-semibold text-slate-700">📸 Upload Photos of Previous Medicines / Vial Labels / Old Prescriptions (Up to 3 photos)</label>
+              <input type="file" id="medicationPhotos" accept="image/*" multiple onchange="previewMedicationPhotos(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-700 file:text-white hover:file:bg-brand-800 cursor-pointer" />
+              <div id="medicationPhotoPreviewGrid" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Main Problem & File Uploads -->
+        <div class="space-y-4 border-t border-slate-100 pt-6">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-extrabold flex items-center justify-center">3</span>
+            <span id="sec3-heading">Clinical Symptoms / Diet Goal &amp; Attachments</span>
+          </h3>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label for="mainProblem" id="mainProblemLabel" class="block text-sm font-semibold text-slate-700">Main Problem / Consultation Goal (Explain in detail) <span class="text-red-500">*</span></label>
+              <div class="flex items-center gap-1.5">
+                <select id="formVoiceLang" aria-label="Voice language" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 outline-none focus:border-brand-600">
+                  <option value="hi-IN">🇮🇳 हिंदी / Hinglish</option>
+                  <option value="en-IN">🇬🇧 English (India)</option>
+                </select>
+                <button type="button" id="form-mic-btn" onclick="toggleVoiceDictation('mainProblem', 'form-mic-btn', 'formVoiceLang')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eefaf9] hover:bg-[#d4f3f0] text-[#0A5C5A] border border-[#ade7e1] text-xs font-extrabold transition-colors">
+                  <span>🎙️ Speak Symptoms</span>
+                </button>
+              </div>
+            </div>
+            <textarea id="mainProblem" name="mainProblem" rows="4" required placeholder="Tap '🎙️ Speak Symptoms' to dictate, or type symptoms, appetite, or diet goal..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm"></textarea>
+            <p id="form-voice-status" class="hidden text-xs font-semibold text-[#0A5C5A] mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Upload Photos of Animal -->
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 space-y-2">
+              <label for="animalPhotos" id="lbl-animalPhotos" class="block text-sm font-semibold text-slate-800">📸 Upload Photos of Animal</label>
+              <p id="desc-animalPhotos" class="text-xs text-slate-500">Affected area, posture, swelling, or feed sample (Up to 3 photos, auto-compressed).</p>
+              <input type="file" id="animalPhotos" accept="image/*" multiple onchange="previewAnimalPhotos(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-700 file:text-white hover:file:bg-brand-800 cursor-pointer" />
+              <div id="photoPreviewGrid" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+
+            <!-- Upload Other Test Reports -->
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 space-y-2">
+              <label for="testReports" id="lbl-testReports" class="block text-sm font-semibold text-slate-800">📄 Upload Test Reports (If Done)</label>
+              <p id="desc-testReports" class="text-xs text-slate-500">Blood work, X-ray, ultrasound, or prescription photo/PDF.</p>
+              <input type="file" id="testReports" accept="image/*,.pdf" multiple onchange="handleReportUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" />
+              <ul id="reportFileList" class="text-xs text-brand-800 font-medium space-y-1 pt-1"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Strict Payment Verification & QR Code -->
+        <div class="space-y-5 border-t border-slate-100 pt-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-extrabold flex items-center justify-center">4</span>
+              <span id="sec4-heading">Mandatory Consultation Fee Payment Proof</span>
+            </h3>
+            <div class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-sm sm:text-base border border-amber-200">
+              <span id="lbl-payableFee">Payable Fee:</span> <span id="payable-fee-display">₹50</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+            <!-- QR Code Box -->
+            <div class="sm:col-span-5 flex flex-col items-center text-center space-y-2.5">
+              <div class="w-44 h-44 rounded-2xl bg-white border-2 border-slate-200 p-2.5 shadow-sm flex items-center justify-center overflow-hidden relative">
+                <img id="static-qr-img" src="qr.png" alt="Clinic UPI QR" onerror="this.classList.add('hidden'); document.getElementById('default-qr-svg').classList.remove('hidden');" class="w-full h-full object-contain rounded-xl" />
+                <svg id="default-qr-svg" class="hidden w-full h-full text-slate-800" viewBox="0 0 120 120" fill="currentColor">
+                  <rect x="8" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                  <rect x="16" y="16" width="16" height="16" rx="2"/>
+                  <rect x="80" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                  <rect x="88" y="16" width="16" height="16" rx="2"/>
+                  <rect x="8" y="80" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                  <rect x="16" y="88" width="16" height="16" rx="2"/>
+                  <rect x="48" y="10" width="8" height="8"/>
+                  <rect x="64" y="10" width="8" height="16"/>
+                  <rect x="48" y="26" width="12" height="8"/>
+                  <rect x="10" y="48" width="16" height="8"/>
+                  <rect x="34" y="48" width="8" height="16"/>
+                  <rect x="50" y="50" width="20" height="20" rx="3" fill="#0f766e"/>
+                  <rect x="78" y="48" width="12" height="8"/>
+                  <rect x="98" y="48" width="14" height="14"/>
+                  <rect x="10" y="64" width="12" height="8"/>
+                  <rect x="48" y="78" width="8" height="14"/>
+                  <rect x="64" y="82" width="16" height="8"/>
+                  <rect x="88" y="78" width="8" height="16"/>
+                  <rect x="102" y="86" width="10" height="24"/>
+                  <rect x="52" y="100" width="24" height="10"/>
+                  <rect x="84" y="102" width="12" height="8"/>
+                </svg>
+                <img id="custom-qr-img" src="" alt="Clinic UPI QR Code" class="hidden w-full h-full object-contain rounded-xl" />
+              </div>
+
+              <span class="text-xs font-bold text-slate-700">Scan via GPay / PhonePe / Paytm</span>
+              <span id="clinic-upi-text" class="text-[11px] font-mono bg-white px-2.5 py-1 rounded-md border border-slate-200 text-slate-600">HEALERS Verified Clinic QR</span>
+            </div>
+
+            <!-- Strict Payment Verification Inputs -->
+            <div class="sm:col-span-7 space-y-4">
+              <div class="rounded-xl bg-white p-3.5 border border-slate-200 text-xs text-slate-600 space-y-1">
+                <p class="font-bold text-slate-800">Strict Verification Required:</p>
+                <p>1. Scan the QR code and pay <strong class="text-brand-800" id="payable-fee-inline">₹50</strong>.</p>
+                <p>2. Enter your <strong>12-digit numeric UPI UTR / Reference ID</strong> AND upload the <strong>payment screenshot</strong> below. Fake/random entries are blocked and manually audited by doctors.</p>
+              </div>
+
+              <div>
+                <label for="transactionId" id="lbl-utr" class="block text-sm font-semibold text-slate-700 mb-1">12-Digit UPI UTR / Reference ID <span class="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  id="transactionId"
+                  name="transactionId"
+                  required
+                  maxlength="12"
+                  minlength="12"
+                  pattern="\d{12}"
+                  inputmode="numeric"
+                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12)"
+                  placeholder="Enter exact 12-digit UTR (e.g., 434819204812)"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm font-mono tracking-wider"
+                />
+                <p class="text-[11px] text-slate-500 mt-1">Must be 12 digits (no letters, spaces, or repeated dummy digits like 000000000000 or 123456789012).</p>
+              </div>
+
+              <div>
+                <label for="paymentScreenshot" id="lbl-payShot" class="block text-sm font-semibold text-slate-700 mb-1">Upload Payment Screenshot <span class="text-red-500">*</span></label>
+                <input type="file" id="paymentScreenshot" accept="image/*" required onchange="handlePaymentScreenshot(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer" />
+                <div id="payment-shot-preview-box" class="hidden mt-2 flex items-center gap-2.5 p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <img id="payment-shot-thumb" src="" alt="Payment preview" class="w-11 h-11 rounded-lg object-cover border border-emerald-300" />
+                  <span class="text-xs font-bold text-emerald-800">✓ Payment screenshot compressed &amp; attached</span>
+                </div>
+              </div>
+
+              <div id="form-validation-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-300 rounded-xl p-3"></div>
+            </div>
+          </div>
+
+          <!-- Consent Checkbox -->
+          <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <input type="checkbox" id="consentCheck" required class="mt-1 w-4 h-4 rounded text-brand-700 focus:ring-brand-600 border-slate-300" />
+            <span class="text-xs sm:text-sm text-slate-700 leading-snug">
+              I confirm the 12-digit UTR and payment screenshot belong to this consultation fee payment, and I understand doctors verify payment before releasing clinical prescriptions inside HEALERS.
+            </span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submit-case-btn" class="w-full py-4 px-6 rounded-2xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-base sm:text-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+          <span>Submit Case &amp; Open In-Site Chat Room</span>
+          <span>✓</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3A: SEPARATE PATIENT LOGIN PAGE (LIGHT TEAL THEME)   -->
+    <!-- ========================================================= -->
+    <section id="view-patient-login" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-brand-700 font-semibold text-sm shadow-xs transition-colors">
+          ← Back to Home
+        </button>
+        <span class="px-3 py-1 rounded-full bg-[#eefaf9] text-[#0A5C5A] border border-[#ade7e1] text-xs font-extrabold">
+          🐾 Pet &amp; Livestock Owner Access
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Info Panel for Pet/Farm Owners -->
+        <div class="md:col-span-5 rounded-3xl bg-gradient-to-br from-[#0A5C5A] to-[#0D2A3A] text-white p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-md">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl">🐾</div>
+            <h2 class="text-2xl font-extrabold leading-snug">Owner Consultation Portal</h2>
+            <p class="text-xs sm:text-sm text-teal-100 leading-relaxed">
+              Sign in to check replies from <strong>Dr. Priyanka Nehra</strong> or <strong>Dr. Indu Yadav</strong>, view your personalized feed chart or prescription, and upload follow-up photos.
+            </p>
+            <ul class="space-y-2.5 text-xs text-teal-50 pt-2">
+              <li class="flex items-center gap-2"><span>✓</span><span>Direct reply within 1 hour of payment audit</span></li>
+              <li class="flex items-center gap-2"><span>✓</span><span>All case history saved under your mobile number</span></li>
+              <li class="flex items-center gap-2"><span>✓</span><span>100% private on-site consultation room</span></li>
+            </ul>
+          </div>
+
+          <div class="pt-4 border-t border-white/15 space-y-2">
+            <p class="text-xs text-teal-200">Haven't booked a consultation yet?</p>
+            <button type="button" onclick="selectService('farm')" class="w-full py-2.5 px-4 rounded-xl bg-[#FF7E5F] hover:bg-[#f26c4b] text-white font-extrabold text-xs shadow-xs transition-colors">
+              Start New Consultation →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Login Form Card for Patients -->
+        <div class="md:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-center">
+          <form id="patient-login-form" onsubmit="handlePatientLogin(event)" class="space-y-5">
+            <div class="space-y-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A5C5A]">Patient Sign In</span>
+              <h3 class="text-2xl font-extrabold text-[#0D2A3A]">Open My Consultation Room</h3>
+              <p class="text-xs text-slate-500">Enter the 10-digit Mobile Number and 4-digit PIN you created while submitting your case.</p>
+            </div>
+
+            <div>
+              <label for="loginPatientMobile" class="block text-xs font-bold text-slate-700 mb-1.5">Registered 10-Digit Mobile Number</label>
+              <input type="tel" id="loginPatientMobile" required maxlength="10" pattern="\d{10}" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)" placeholder="e.g., 9876543210" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-[#0A5C5A] focus:ring-2 focus:ring-[#0A5C5A]/20 outline-none" />
+            </div>
+
+            <div>
+              <label for="loginPatientPin" class="block text-xs font-bold text-slate-700 mb-1.5">4-Digit Chat Access PIN</label>
+              <input type="password" id="loginPatientPin" required maxlength="4" pattern="\d{4}" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4)" placeholder="••••" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-sm font-mono tracking-widest focus:border-[#0A5C5A] focus:ring-2 focus:ring-[#0A5C5A]/20 outline-none" />
+            </div>
+
+            <p id="patient-login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl p-3"></p>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-extrabold text-sm shadow-sm transition-colors">
+              Unlock My Cases &amp; Chat →
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3B: SEPARATE DOCTOR LOGIN PAGE (DARK CLINICAL THEME) -->
+    <!-- ========================================================= -->
+    <section id="view-doctor-login" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 font-semibold text-sm transition-colors">
+          ← Exit to Public Site
+        </button>
+        <span class="px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold uppercase tracking-wider">
+          🩺 Restricted Veterinarian Portal
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Clinical Command Brief -->
+        <div class="md:col-span-5 rounded-3xl bg-[#0F172A] border border-slate-800 text-slate-100 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-lg">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/30 text-amber-300 flex items-center justify-center text-2xl">🩺</div>
+            <h2 class="text-2xl font-extrabold text-white leading-snug">HEALERS Clinical Command Center</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Authorized login for <strong>Dr. Priyanka Nehra</strong> and <strong>Dr. Indu Yadav</strong>. Audit incoming 12-digit UPI UTR receipts, manage the live patient queue, and send clinical guidance.
+            </p>
+            <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-2 text-xs text-slate-300">
+              <p class="font-bold text-amber-300">Command Console Capabilities:</p>
+              <p>• Audit &amp; verify 12-digit UTR + UPI payment screenshots</p>
+              <p>• Update Clinic UPI QR Code &amp; EmailJS closed-tab alerts</p>
+              <p>• One-click clinical triage &amp; ration chart templates</p>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+            Clinic Security Notice: Patient clinical replies remain locked until payment status is verified.
+          </p>
+        </div>
+
+        <!-- Right Doctor Authentication Form -->
+        <div class="md:col-span-7 bg-[#0F172A] rounded-3xl border border-slate-800 p-6 sm:p-8 shadow-lg text-slate-100 flex flex-col justify-center">
+          <form id="doctor-login-form" onsubmit="handleDoctorLogin(event)" class="space-y-5">
+            <div class="space-y-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Veterinarian Authentication</span>
+              <h3 class="text-2xl font-extrabold text-white">Sign In to Doctor Console</h3>
+              <p class="text-xs text-slate-400">Select your veterinarian profile and enter your authorized clinic passcode.</p>
+            </div>
+
+            <div>
+              <label for="loginDoctorSelect" class="block text-xs font-bold text-slate-300 mb-1.5">Select Veterinarian Profile</label>
+              <select id="loginDoctorSelect" class="w-full px-4 py-3.5 rounded-xl border border-slate-700 bg-slate-900 text-white text-sm font-semibold focus:border-amber-400 outline-none">
+                <option value="priyanka">Dr. Priyanka Nehra (VPHE &amp; Nutrition)</option>
+                <option value="indu">Dr. Indu Yadav (Veterinary Surgery &amp; Radiology)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="loginDoctorPasscode" class="block text-xs font-bold text-slate-300 mb-1.5">Authorized Clinic Passcode</label>
+              <input type="password" id="loginDoctorPasscode" required placeholder="Enter clinic passcode" class="w-full px-4 py-3.5 rounded-xl border border-slate-700 bg-slate-900 text-white text-sm font-mono tracking-wider focus:border-amber-400 outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1.5">Clinic passcode: <code class="font-mono text-amber-300">HEALERS2026</code></p>
+            </div>
+
+            <p id="doctor-login-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/80 border border-rose-500/40 rounded-xl p-3"></p>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-md transition-colors">
+              Launch Dark Clinical Console →
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: UNLOCKED CONSULTATION WORKSPACE (PATIENT / DOCTOR)  -->
+    <!-- ========================================================= -->
+    <section id="view-chat" class="hidden space-y-5">
+
+      <!-- Portal Header -->
+      <div id="portal-top-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4 transition-colors duration-200">
+        <div class="flex items-center gap-3">
+          <button type="button" id="portal-home-btn" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-colors">
+            ← Home
+          </button>
+          <div>
+            <h2 id="portal-main-heading" class="text-base sm:text-lg font-extrabold text-slate-900">HEALERS Consultation Portal</h2>
+            <p id="portal-main-subtitle" class="text-xs text-slate-500">Real-time clinical chat, prescriptions &amp; feed charts.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- UNLOCKED WORKSPACE -->
+      <div id="portal-workspace" class="space-y-5">
+
+        <!-- Doctor Filter & Alert Bar (Visible ONLY in Dark Doctor Console) -->
+        <div id="doctor-command-bar" class="hidden rounded-2xl bg-[#0F172A] border border-slate-700 p-4 text-slate-100 shadow-lg space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold tracking-wide uppercase">
+                CLINICAL COMMAND MODE
+              </span>
+              <span id="doctor-active-profile-label" class="text-sm font-bold text-white"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="requestBrowserNotificationPermission()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-teal-300 transition-colors">
+                🔔 Enable Phone/Browser Pop-ups
+              </button>
+              <button type="button" onclick="toggleEmailWebhookDrawer()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 transition-colors">
+                ✉️ EmailJS Closed-Tab Alerts
+              </button>
+              <button type="button" onclick="logoutPortal()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-200 transition-colors">
+                Logout Doctor
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Tabs: All / Pending Payment / Verified Paid / Replied -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+            <span class="text-xs font-bold text-slate-400 mr-1">Case Queue:</span>
+            <button type="button" data-filter="all" onclick="setDoctorCaseFilter('all')" class="doc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-500 text-slate-950">All Cases</button>
+            <button type="button" data-filter="pending_payment" onclick="setDoctorCaseFilter('pending_payment')" class="doc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 border border-slate-700 hover:bg-slate-700">⏳ Pending UTR Check</button>
+            <button type="button" data-filter="verified_paid" onclick="setDoctorCaseFilter('verified_paid')" class="doc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 border border-slate-700 hover:bg-slate-700">✅ Verified Paid</button>
+            <button type="button" data-filter="replied" onclick="setDoctorCaseFilter('replied')" class="doc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-sky-300 border border-slate-700 hover:bg-slate-700">💬 Replied</button>
+          </div>
+
+          <!-- Optional EmailJS Webhook Settings Drawer (For Alerts When Tab Is Closed) -->
+          <div id="emailjs-webhook-drawer" class="hidden rounded-xl bg-slate-950/90 border border-slate-700 p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-bold text-amber-300">EmailJS Closed-Tab Alerts (Automatic Email Pop-up When Browser Tab Is Closed)</p>
+              <span id="emailjs-status-badge" class="text-[11px] text-slate-400">Stored in Firestore</span>
+            </div>
+            <p class="text-slate-400 leading-relaxed">
+              Connect your free <a href="https://www.emailjs.com/" target="_blank" rel="noopener" class="underline text-teal-300">EmailJS</a> template so every patient submission automatically sends an instant email alert to Dr. Priyanka Nehra &amp; Dr. Indu Yadav—even when this browser tab is closed. Never blocks patient submissions if unconfigured or offline.
+            </p>
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2">
+              <label for="ejsEnabledToggle" class="font-semibold text-slate-200 cursor-pointer">Enable Automatic EmailJS Alerts on New Case Submissions</label>
+              <input type="checkbox" id="ejsEnabledToggle" checked class="w-4 h-4 rounded text-teal-400 bg-slate-800 border-slate-600 focus:ring-teal-400 cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input type="text" id="ejsPublicKey" placeholder="EmailJS Public Key" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono text-xs" />
+              <input type="text" id="ejsServiceId" placeholder="EmailJS Service ID (service_...)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono text-xs" />
+              <input type="text" id="ejsTemplateId" placeholder="EmailJS Template ID (template_...)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono text-xs" />
+              <input type="text" id="ejsRecipientEmails" placeholder="Doctor Alert Email(s) (comma-separated)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="saveEmailJsSettings()" class="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs">
+                Save &amp; Sync to Cloud
+              </button>
+              <button type="button" onclick="sendTestEmailJsAlert()" id="ejs-test-btn" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
+                Send Test Alert
+              </button>
+              <span id="ejs-save-feedback" class="text-emerald-400 font-semibold"></span>
+            </div>
+            <div id="ejs-delivery-log" class="rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-[11px] text-slate-400 font-mono">
+              Delivery Log: Waiting for next new case submission or test alert.
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient Top Session Bar (Visible ONLY in Patient View) -->
+        <div id="patient-session-bar" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 text-xs font-extrabold border border-brand-100">🐾 Patient Chat</span>
+            <span id="patient-session-label" class="text-xs sm:text-sm font-bold text-slate-800"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="requestBrowserNotificationPermission()" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold border border-brand-200">
+              🔔 Reply Alerts
+            </button>
+            <button type="button" onclick="logoutPortal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+              Logout Patient
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Split Grid: Sidebar + Active Case & Chat -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Sidebar: Case Queue + Payment Audit + Clinical Profile -->
+          <aside class="lg:col-span-4 space-y-5">
+
+            <!-- Doctor-Only Global QR Code Uploader -->
+            <div id="doctor-qr-admin-box" class="hidden rounded-2xl bg-[#0F172A] border border-slate-700 p-4 shadow-sm space-y-2.5 text-slate-100">
+              <p class="text-xs font-bold text-amber-300">Clinic UPI QR Code (Synced Live to All Patients)</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-xs">
+                  <span>📷 Upload / Update Clinic QR</span>
+                  <input type="file" accept="image/*" onchange="uploadGlobalClinicQr(event)" class="hidden" />
+                </label>
+                <span id="global-qr-save-status" class="text-[11px] font-semibold text-emerald-400"></span>
+              </div>
+            </div>
+
+            <!-- Live Case Queue List -->
+            <div id="case-list-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 transition-colors duration-200">
+              <div class="flex items-center justify-between">
+                <h3 id="case-list-heading" class="text-sm font-extrabold text-slate-900">Your Consultations</h3>
+                <button type="button" id="new-case-link-btn" onclick="selectService('farm')" class="text-xs font-bold text-brand-700 hover:underline">+ New Case</button>
+              </div>
+              <div id="case-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Doctor Payment Verification Action Panel (Visible ONLY in Dark Doctor Console) -->
+            <div id="doctor-payment-audit-card" class="hidden rounded-2xl bg-[#0F172A] border border-slate-700 p-5 shadow-sm space-y-3 text-xs text-slate-200">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Active Patient Clinical Summary Card -->
+            <div id="chat-case-summary-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5 text-xs transition-colors duration-200">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </aside>
+
+          <!-- Right Main Chat Workspace -->
+          <div id="chat-main-panel" class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[600px] transition-colors duration-200">
+
+            <!-- Chat Room Header -->
+            <div id="chat-room-header" class="px-5 py-4 bg-[#0A5C5A] text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Doctor Quick Clinical Templates Bar (Visible ONLY in Doctor Console) -->
+            <div id="doctor-templates-bar" class="hidden px-4 py-2.5 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-amber-300 mr-1">Clinical Templates:</span>
+                <button type="button" onclick="insertDoctorTemplate('triage')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 hover:bg-slate-700 text-teal-200 font-semibold">📋 Clinical Advice</button>
+                <button type="button" onclick="insertDoctorTemplate('feed')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 hover:bg-slate-700 text-emerald-200 font-semibold">🌾 Feed Chart</button>
+                <button type="button" onclick="insertDoctorTemplate('followup')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 hover:bg-slate-700 text-sky-200 font-semibold">🩺 24h Follow-up</button>
+              </div>
+              <button type="button" onclick="markActiveCaseReplied()" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">
+                ✓ Mark Replied
+              </button>
+            </div>
+
+            <!-- Messages Feed -->
+            <div id="chat-messages-feed" class="flex-1 p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[430px] bg-slate-50/60 transition-colors duration-200">
+              <!-- Live messages rendered here -->
+            </div>
+
+            <!-- Pending Attachment Preview -->
+            <div id="chat-attachment-preview" class="hidden px-4 py-2 bg-brand-50 border-t border-brand-100 flex items-center justify-between text-xs text-brand-900">
+              <span id="chat-attachment-name" class="font-semibold truncate"></span>
+              <button type="button" onclick="clearChatAttachment()" class="text-red-600 font-bold hover:underline ml-3">Remove</button>
+            </div>
+
+            <!-- 7-Day Free Follow-up Expiry Banner (Shown when patient's 7-day window has ended) -->
+            <div id="chat-expired-banner" class="hidden p-4 sm:p-5 bg-amber-50 border-t border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div class="space-y-0.5 text-xs">
+                <p class="font-extrabold text-amber-950">⏳ 7-Day Free Follow-Up Chat Period Ended</p>
+                <p class="text-amber-800 leading-relaxed">Your previous messages, prescriptions, and feed charts remain permanently saved above. To ask new follow-up questions, please book a fresh consultation.</p>
+              </div>
+              <button type="button" id="renew-consult-btn" onclick="startRenewalConsultation()" class="px-4 py-2.5 rounded-xl bg-[#0A5C5A] hover:bg-[#094b4a] text-white font-extrabold text-xs shadow-xs shrink-0 transition-colors">
+                Book New Consultation →
+              </button>
+            </div>
+
+            <!-- Chat Input Composer -->
+            <form id="chat-composer-form" onsubmit="handleSendChatMessage(event)" class="p-3.5 sm:p-4 bg-white border-t border-slate-200 flex items-end gap-2 transition-colors duration-200">
+              <label title="Attach image, prescription, or feed chart" class="cursor-pointer p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+                <input type="file" id="chatFileInput" accept="image/*" onchange="handleChatFileSelect(event)" class="hidden" />
+              </label>
+
+              <select id="chatVoiceLang" aria-label="Chat voice language" title="Voice input language" class="px-2 py-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 outline-none shrink-0">
+                <option value="hi-IN">🇮🇳 HI</option>
+                <option value="en-IN">🇬🇧 EN</option>
+              </select>
+
+              <button type="button" id="chat-mic-btn" onclick="toggleVoiceDictation('chatMessageInput', 'chat-mic-btn', 'chatVoiceLang')" title="Speak message (Hindi / English)" class="p-3 rounded-xl bg-[#eefaf9] hover:bg-[#d4f3f0] text-[#0A5C5A] border border-[#ade7e1] transition-colors shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" x2="12" y1="19" y2="22" />
+                </svg>
+              </button>
+
+              <textarea id="chatMessageInput" rows="1" placeholder="Type or tap the mic 🎙️ to speak your message inside HEALERS..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm resize-none max-h-28"></textarea>
+
+              <button type="submit" id="send-chat-btn" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-xs transition-colors shrink-0">
+                Send
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- CONFIRMATION POP-UP MODAL (1-HOUR REPLY MESSAGE)          -->
+  <!-- ========================================================= -->
+  <div id="confirmation-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center space-y-5">
+      <div class="w-20 h-20 rounded-2xl bg-white border border-slate-200 p-1.5 flex items-center justify-center mx-auto shadow-xs overflow-hidden">
+        <img
+          src="Gemini_Generated_Image_rzzoa2rzzoa2rzzo.png"
+          alt="HEALERS Logo"
+          onerror="this.onerror=null;this.src='https://placehold.co/96x96/eefaf9/0A5C5A?text=HEALERS';"
+          class="w-full h-full object-contain rounded-xl"
+        />
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-[#f0fdf4] text-[#16a34a] border border-[#dcfce7] text-xs font-bold">✓ Payment Proof Logged &amp; Case Saved</span>
+        <h3 class="font-display text-xl sm:text-2xl font-extrabold text-[#0D2A3A]">Consultation Submitted!</h3>
+        <p class="text-sm sm:text-base font-semibold text-[#0A5C5A] bg-[#eefaf9] border border-[#d4f3f0] rounded-2xl p-4 leading-relaxed">
+          "You will receive a reply within 1 hour. Thank you for your consultation!"
+        </p>
+      </div>
+
+      <div id="modal-summary" class="text-left bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div class="flex flex-col gap-2.5 pt-1">
+        <button type="button" onclick="enterNewlyCreatedChat()" class="w-full py-3.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm shadow-sm transition-colors">
+          💬 Open In-Site Chat Room Now →
+        </button>
+        <button type="button" onclick="copyCaseSummary()" id="copy-btn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors">
+          📋 Copy Case ID, Mobile &amp; PIN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FIREBASE LIVE DATABASE, ALERTS & CLINICAL PORTAL SCRIPT     -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      query,
+      where,
+      onSnapshot,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // Live Firebase Configuration ('healers-vet')
+    const firebaseConfig = {
+      apiKey: "AIzaSyDi-ULIFu5Oh0AftIA884UD61C3oXammDU",
+      authDomain: "healers-vet.firebaseapp.com",
+      projectId: "healers-vet",
+      storageBucket: "healers-vet.firebasestorage.app",
+      messagingSenderId: "545176924899",
+      appId: "1:545176924899:web:9fa8e752d6b2ff67fd4bd6",
+      measurementId: "G-GJ0QQC7D47"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const DOCTOR_PASSCODE = "HEALERS2026";
+    const SERVICES = {
+      farm: {
+        id: "farm",
+        label: "Farm Animals / पशुपालन परामर्श",
+        fee: "₹50",
+        placeholder: "e.g., Murrah Buffalo / मुर्रा भैंस या गाय",
+        problemLabel: "Main Farm Animal Problem / पशुपालन की मुख्य समस्या या लक्षण (विस्तार से बताएं)",
+        problemPlaceholder: "Tap '🎙️ Speak Symptoms / बोलकर बताएं' to dictate in Hindi or English, or type fever, off-feed, mastitis, milk drop / बुखार, चारा न खाना, थनैला, दूध कम होना..."
+      },
+      pet: {
+        id: "pet",
+        label: "Pet Animals",
+        fee: "₹500",
+        placeholder: "e.g., Labrador Dog / Persian Cat / Rabbit",
+        problemLabel: "Main Pet Health Problem / Symptoms (Explain in detail)",
+        problemPlaceholder: "Tap '🎙️ Speak Symptoms' to dictate in Hindi or English, or type vomiting, skin itching, lameness, appetite, or X-ray/blood report notes..."
+      },
+      feed: {
+        id: "feed",
+        label: "Feed Chart & Nutrition / आहार चार्ट एवं पोषण",
+        fee: "₹300",
+        placeholder: "e.g., HF Cow (18L Milk) / दुधारू गाय-भैंस या बछड़ा",
+        problemLabel: "Nutrition & Feed Chart Goal / आहार एवं पोषण लक्ष्य (वर्तमान चारा, दूध उत्पादन / अवस्था)",
+        problemPlaceholder: "Tap '🎙️ Speak Nutrition Goal / बोलकर बताएं' to dictate in Hindi or English, or describe green/dry fodder, concentrate, milk yield / हरा-सूखा चारा, दाना, दूध की मात्रा..."
+      }
+    };
+
+    let currentServiceKey = "farm";
+    let pendingFormPhotos = [];
+    let pendingMedicationPhotos = [];
+    let pendingFormReports = [];
+    let pendingPaymentShot = null;
+    let pendingChatAttachment = null;
+    let lastCreatedCase = null;
+
+    let sessionMode = null;
+    let loggedInPatient = null;
+    let loggedInDoctor = null;
+    let doctorCaseFilter = "all";
+    let liveCasesList = [];
+    let activeCaseId = null;
+    let unsubscribeCases = null;
+
+    let soundEnabled = true;
+    let initialSnapshotLoaded = false;
+    const knownCaseIds = new Set();
+    const knownMessageCounts = new Map();
+
+    let emailJsConfig = {
+      publicKey: "",
+      serviceId: "",
+      templateId: "",
+      recipientEmails: "",
+      enabled: true
+    };
+    try {
+      const cachedEjs = JSON.parse(localStorage.getItem("healers_emailjs_config") || "null");
+      if (cachedEjs) emailJsConfig = { ...emailJsConfig, ...cachedEjs };
+    } catch (e) {}
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function compressImageFile(file, maxDim = 850, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let activeRecognition = null;
+    let activeMicButtonId = null;
+
+    // =========================================================
+    // VOICE-TO-TEXT MICROPHONE DICTATION (HINDI & ENGLISH)
+    // =========================================================
+    function resetMicButtonVisual(btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (btnId === 'form-mic-btn') {
+        const srv = SERVICES[currentServiceKey] || SERVICES.farm;
+        const label = srv.id === 'feed'
+          ? '🎙️ Speak Nutrition Goal / बोलकर बताएं'
+          : (srv.id === 'farm' ? '🎙️ Speak Symptoms / बोलकर बताएं' : '🎙️ Speak Symptoms');
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eefaf9] hover:bg-[#d4f3f0] text-[#0A5C5A] border border-[#ade7e1] text-xs font-extrabold transition-colors';
+        btn.innerHTML = `<span>${label}</span>`;
+      } else {
+        btn.className = 'p-3 rounded-xl bg-[#eefaf9] hover:bg-[#d4f3f0] text-[#0A5C5A] border border-[#ade7e1] transition-colors shrink-0';
+      }
+      const statusEl = document.getElementById('form-voice-status');
+      if (statusEl) statusEl.classList.add('hidden');
+    }
+
+    window.toggleVoiceDictation = function (targetTextareaId, btnId, langSelectId) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showInAppToast('Voice Input Unavailable', 'Speech recognition is not supported in this browser. Please use Google Chrome or type manually.', 'warn');
+        return;
+      }
+
+      if (activeRecognition && activeMicButtonId === btnId) {
+        try { activeRecognition.stop(); } catch (e) {}
+        return;
+      }
+
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+      }
+
+      const targetInput = document.getElementById(targetTextareaId);
+      const btn = document.getElementById(btnId);
+      const langSelect = document.getElementById(langSelectId);
+      const chosenLang = langSelect ? langSelect.value : 'hi-IN';
+      if (!targetInput || !btn) return;
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = chosenLang;
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      activeRecognition = recognition;
+      activeMicButtonId = btnId;
+
+      if (btnId === 'form-mic-btn') {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-700 text-xs font-extrabold animate-pulse transition-colors';
+        btn.innerHTML = '<span>🔴 Listening... Tap to Stop</span>';
+        const statusEl = document.getElementById('form-voice-status');
+        if (statusEl) {
+          statusEl.textContent = `🎙️ Listening (${chosenLang === 'hi-IN' ? 'Hindi / Hinglish' : 'English'})... Speak clearly now.`;
+          statusEl.classList.remove('hidden');
+        }
+      } else {
+        btn.className = 'p-3 rounded-xl bg-rose-600 text-white border border-rose-700 animate-pulse transition-colors shrink-0';
+      }
+
+      recognition.onresult = (event) => {
+        let spokenText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            spokenText += event.results[i][0].transcript;
+          }
+        }
+        spokenText = spokenText.trim();
+        if (spokenText) {
+          const existing = targetInput.value.trim();
+          targetInput.value = existing ? `${existing} ${spokenText}` : spokenText;
+          targetInput.focus();
+          showInAppToast('Voice Added', `"${spokenText.slice(0, 65)}${spokenText.length > 65 ? '...' : ''}"`, 'success');
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== 'aborted') {
+          showInAppToast('Microphone Notice', `Voice capture stopped (${event.error}). Check mic permission in browser.`, 'warn');
+        }
+        resetMicButtonVisual(btnId);
+        activeRecognition = null;
+        activeMicButtonId = null;
+      };
+
+      recognition.onend = () => {
+        resetMicButtonVisual(btnId);
+        activeRecognition = null;
+        activeMicButtonId = null;
+      };
+
+      try {
+        recognition.start();
+      } catch (err) {
+        resetMicButtonVisual(btnId);
+        activeRecognition = null;
+        activeMicButtonId = null;
+      }
+    };
+
+    // =========================================================
+    // SOUND CHIME, SLIDE-IN TOASTS & BROWSER NOTIFICATIONS
+    // =========================================================
+    window.toggleAlertSound = function () {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      if (btn) {
+        btn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Muted';
+      }
+      if (soundEnabled) playNotificationChime('info');
+    };
+
+    function playNotificationChime(type = 'info') {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const now = ctx.currentTime;
+        if (type === 'reply' || type === 'success') {
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.14);
+        } else {
+          osc.frequency.setValueAtTime(659.25, now);
+          osc.frequency.setValueAtTime(523.25, now + 0.14);
+        }
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      } catch (e) {}
+    }
+
+    function showInAppToast(title, body, type = 'info') {
+      const stack = document.getElementById('live-alert-stack');
+      if (!stack) return;
+      const borderMap = {
+        success: 'border-emerald-500 bg-slate-900 text-white',
+        reply: 'border-teal-400 bg-[#0A5C5A] text-white',
+        warn: 'border-amber-400 bg-slate-900 text-amber-100',
+        info: 'border-sky-400 bg-slate-900 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-2xl border-l-4 ${borderMap[type] || borderMap.info} p-3.5 shadow-xl animate-toast text-xs space-y-1`;
+      toast.innerHTML = `
+        <div class="flex items-center justify-between gap-2 font-extrabold">
+          <span>${escapeHtml(title)}</span>
+          <button type="button" onclick="this.parentElement.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>
+        </div>
+        <p class="opacity-90 leading-snug">${escapeHtml(body)}</p>
+      `;
+      stack.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 6500);
+    }
+
+    window.requestBrowserNotificationPermission = async function () {
+      if (!('Notification' in window)) {
+        showInAppToast('Browser Notice', 'System notifications are not supported on this browser.', 'warn');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        showInAppToast('Notifications Enabled', 'You will receive browser pop-ups for new cases & replies.', 'success');
+      } else {
+        showInAppToast('Permission Blocked', 'Please allow Notifications in your browser address bar settings.', 'warn');
+      }
+    };
+
+    function triggerLiveAlert(title, body, type = 'info') {
+      playNotificationChime(type);
+      showInAppToast(title, body, type);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`HEALERS — ${title}`, { body });
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================
+    // GLOBAL CLINIC QR & EMAILJS SETTINGS SYNC (FIRESTORE)
+    // =========================================================
+    function subscribeToClinicSettings() {
+      onSnapshot(doc(db, 'healers_settings', 'clinic_qr'), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data && data.qrDataUrl) {
+          const customImg = document.getElementById('custom-qr-img');
+          const staticImg = document.getElementById('static-qr-img');
+          const defaultSvg = document.getElementById('default-qr-svg');
+          if (customImg) {
+            customImg.src = data.qrDataUrl;
+            customImg.classList.remove('hidden');
+          }
+          if (staticImg) staticImg.classList.add('hidden');
+          if (defaultSvg) defaultSvg.classList.add('hidden');
+        }
+      });
+
+      onSnapshot(doc(db, 'healers_settings', 'email_alerts'), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        emailJsConfig = { ...emailJsConfig, ...data };
+        try {
+          localStorage.setItem('healers_emailjs_config', JSON.stringify(emailJsConfig));
+        } catch (e) {}
+        populateEmailJsInputs();
+      });
+    }
+
+    function populateEmailJsInputs() {
+      const pk = document.getElementById('ejsPublicKey');
+      const sid = document.getElementById('ejsServiceId');
+      const tid = document.getElementById('ejsTemplateId');
+      const rec = document.getElementById('ejsRecipientEmails');
+      const tog = document.getElementById('ejsEnabledToggle');
+      if (pk) pk.value = emailJsConfig.publicKey || '';
+      if (sid) sid.value = emailJsConfig.serviceId || '';
+      if (tid) tid.value = emailJsConfig.templateId || '';
+      if (rec) rec.value = emailJsConfig.recipientEmails || '';
+      if (tog) tog.checked = emailJsConfig.enabled !== false;
+    }
+
+    window.uploadGlobalClinicQr = async function (event) {
+      const file = event.target.files[0];
+      const statusEl = document.getElementById('global-qr-save-status');
+      if (!file) return;
+      if (statusEl) statusEl.textContent = 'Uploading QR...';
+      try {
+        const compressed = await compressImageFile(file, 700, 0.85);
+        await setDoc(doc(db, 'healers_settings', 'clinic_qr'), {
+          qrDataUrl: compressed,
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (statusEl) statusEl.textContent = '✓ Clinic QR updated live!';
+        showInAppToast('Clinic QR Updated', 'All patients now see the updated UPI QR code.', 'success');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '✕ Upload failed';
+        showInAppToast('QR Upload Error', err.message, 'warn');
+      }
+    };
+
+    window.toggleEmailWebhookDrawer = function () {
+      const drawer = document.getElementById('emailjs-webhook-drawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+      populateEmailJsInputs();
+    };
+
+    window.saveEmailJsSettings = async function () {
+      const feedback = document.getElementById('ejs-save-feedback');
+      emailJsConfig = {
+        publicKey: document.getElementById('ejsPublicKey').value.trim(),
+        serviceId: document.getElementById('ejsServiceId').value.trim(),
+        templateId: document.getElementById('ejsTemplateId').value.trim(),
+        recipientEmails: document.getElementById('ejsRecipientEmails').value.trim(),
+        enabled: document.getElementById('ejsEnabledToggle').checked
+      };
+      try {
+        localStorage.setItem('healers_emailjs_config', JSON.stringify(emailJsConfig));
+      } catch (e) {}
+      try {
+        await setDoc(doc(db, 'healers_settings', 'email_alerts'), emailJsConfig, { merge: true });
+        if (feedback) feedback.textContent = '✓ Saved & synced to cloud!';
+        showInAppToast('EmailJS Saved', 'Closed-tab alert configuration synced.', 'success');
+      } catch (err) {
+        if (feedback) feedback.textContent = 'Saved locally (Firestore sync warning)';
+      }
+    };
+
+    async function sendEmailJsNewCaseAlert(caseData, isTest = false) {
+      const logEl = document.getElementById('ejs-delivery-log');
+      try {
+        const snap = await getDoc(doc(db, 'healers_settings', 'email_alerts'));
+        if (snap.exists()) {
+          emailJsConfig = { ...emailJsConfig, ...snap.data() };
+        }
+      } catch (e) {}
+
+      if (emailJsConfig.enabled === false) {
+        if (logEl) logEl.textContent = 'Delivery Log: Paused (EmailJS toggle is unchecked).';
+        return;
+      }
+      if (!emailJsConfig.publicKey || !emailJsConfig.serviceId || !emailJsConfig.templateId) {
+        if (logEl) logEl.textContent = 'Delivery Log: Skipped — Enter Public Key, Service ID, and Template ID first.';
+        return;
+      }
+      if (!window.emailjs || typeof window.emailjs.send !== 'function') {
+        if (logEl) logEl.textContent = 'Delivery Log: Skipped — EmailJS SDK offline.';
+        return;
+      }
+
+      const templateParams = {
+        service_name: caseData.serviceLabel,
+        fee: caseData.fee,
+        patient_name: caseData.ownerName,
+        mobile: caseData.ownerMobile,
+        species: caseData.species,
+        utr: caseData.transactionId,
+        summary: caseData.problem,
+        case_id: caseData.caseId,
+        submitted_at: caseData.createdAtLabel,
+        to_email: emailJsConfig.recipientEmails || '',
+        console_url: window.location.href
+      };
+
+      try {
+        await window.emailjs.send(
+          emailJsConfig.serviceId,
+          emailJsConfig.templateId,
+          templateParams,
+          { publicKey: emailJsConfig.publicKey }
+        );
+        const ts = new Date().toLocaleTimeString('en-IN');
+        if (logEl) logEl.textContent = `Delivery Log: ✓ ${isTest ? 'Test alert' : 'Case alert'} sent at ${ts}`;
+        if (isTest) showInAppToast('Test Email Sent', 'Check your inbox (and Spam/Promotions folder).', 'success');
+      } catch (err) {
+        const reason = (err && (err.text || err.message)) ? (err.text || err.message) : 'Unknown error';
+        if (logEl) logEl.textContent = `Delivery Log: ✕ Failed (${reason}) — Case submission still succeeded safely.`;
+        if (isTest) showInAppToast('EmailJS Test Failed', reason, 'warn');
+      }
+    }
+
+    window.sendTestEmailJsAlert = async function () {
+      const btn = document.getElementById('ejs-test-btn');
+      if (btn) btn.disabled = true;
+      await sendEmailJsNewCaseAlert({
+        caseId: 'HLR-TEST01',
+        serviceLabel: 'Farm Animals (Test)',
+        fee: '₹50',
+        ownerName: 'Test Owner',
+        ownerMobile: '9999999999',
+        species: 'Murrah Buffalo',
+        transactionId: '434819204812',
+        problem: 'Test closed-tab alert from HEALERS Doctor Console.',
+        createdAtLabel: new Date().toLocaleString('en-IN')
+      }, true);
+      if (btn) btn.disabled = false;
+    };
+
+    // =========================================================
+    // VIEW NAVIGATION & SERVICE SELECTION
+    // =========================================================
+    function applyWorkspaceTheme(isDoctorDark) {
+      const body = document.body;
+      const navbar = document.getElementById('main-navbar');
+      const brandTitle = document.getElementById('nav-brand-title');
+      const modeBadge = document.getElementById('nav-mode-badge');
+      const portalTopCard = document.getElementById('portal-top-card');
+      const portalHeading = document.getElementById('portal-main-heading');
+      const caseListCard = document.getElementById('case-list-card');
+      const caseListHeading = document.getElementById('case-list-heading');
+      const summaryCard = document.getElementById('chat-case-summary-card');
+      const chatPanel = document.getElementById('chat-main-panel');
+      const chatFeed = document.getElementById('chat-messages-feed');
+      const composerForm = document.getElementById('chat-composer-form');
+
+      if (isDoctorDark) {
+        body.className = 'bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950';
+        if (navbar) navbar.className = 'sticky top-0 z-40 bg-[#0F172A]/95 backdrop-blur border-b border-slate-800 transition-colors duration-200';
+        if (brandTitle) brandTitle.className = 'font-extrabold text-lg sm:text-xl tracking-tight text-white';
+        if (modeBadge) modeBadge.classList.remove('hidden');
+        if (portalTopCard) portalTopCard.className = 'bg-[#0F172A] rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4 transition-colors duration-200';
+        if (portalHeading) portalHeading.className = 'text-base sm:text-lg font-extrabold text-white';
+        if (caseListCard) caseListCard.className = 'bg-[#0F172A] rounded-2xl border border-slate-800 p-5 shadow-sm space-y-3 transition-colors duration-200';
+        if (caseListHeading) caseListHeading.className = 'text-sm font-extrabold text-white';
+        if (summaryCard) summaryCard.className = 'bg-[#0F172A] rounded-2xl border border-slate-800 p-5 shadow-sm space-y-3.5 text-xs text-slate-200 transition-colors duration-200';
+        if (chatPanel) chatPanel.className = 'lg:col-span-8 bg-[#0F172A] rounded-3xl border border-slate-800 shadow-sm flex flex-col overflow-hidden min-h-[600px] transition-colors duration-200';
+        if (chatFeed) chatFeed.className = 'flex-1 p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[430px] bg-slate-950/70 transition-colors duration-200';
+        if (composerForm) composerForm.className = 'p-3.5 sm:p-4 bg-[#0F172A] border-t border-slate-800 flex items-end gap-2 transition-colors duration-200';
+      } else {
+        body.className = 'bg-[#f6faf9] text-[#0D2A3A] min-h-screen flex flex-col antialiased selection:bg-[#0A5C5A] selection:text-white';
+        if (navbar) navbar.className = 'sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 transition-colors duration-200';
+        if (brandTitle) brandTitle.className = 'font-extrabold text-lg sm:text-xl tracking-tight text-[#0D2A3A]';
+        if (modeBadge) modeBadge.classList.add('hidden');
+        if (portalTopCard) portalTopCard.className = 'bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4 transition-colors duration-200';
+        if (portalHeading) portalHeading.className = 'text-base sm:text-lg font-extrabold text-slate-900';
+        if (caseListCard) caseListCard.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 transition-colors duration-200';
+        if (caseListHeading) caseListHeading.className = 'text-sm font-extrabold text-slate-900';
+        if (summaryCard) summaryCard.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5 text-xs text-slate-700 transition-colors duration-200';
+        if (chatPanel) chatPanel.className = 'lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[600px] transition-colors duration-200';
+        if (chatFeed) chatFeed.className = 'flex-1 p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[430px] bg-slate-50/60 transition-colors duration-200';
+        if (composerForm) composerForm.className = 'p-3.5 sm:p-4 bg-white border-t border-slate-200 flex items-end gap-2 transition-colors duration-200';
+      }
+    }
+
+    window.navigateTo = function (viewName) {
+      const views = ['home', 'about', 'story', 'reviews', 'help', 'form', 'patient-login', 'doctor-login', 'chat'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.main-nav-link').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-nav') === viewName;
+        btn.className = isCurrent
+          ? 'main-nav-link px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#0A5C5A] shadow-xs transition-all'
+          : 'main-nav-link px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-[#0A5C5A] transition-all';
+      });
+
+      const isDark = (viewName === 'doctor-login') || (viewName === 'chat' && sessionMode === 'doctor');
+      applyWorkspaceTheme(isDark);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // =========================================================
+    // PATIENT RATINGS & REVIEWS (FIRESTORE SYNCED)
+    // =========================================================
+    let selectedReviewStars = 5;
+    const STAR_LABELS = {
+      1: '1 / 5 — Poor',
+      2: '2 / 5 — Fair',
+      3: '3 / 5 — Good',
+      4: '4 / 5 — Very Good',
+      5: '5 / 5 — Excellent'
+    };
+
+    window.setReviewRating = function (rating) {
+      selectedReviewStars = Math.min(5, Math.max(1, Number(rating) || 5));
+      document.querySelectorAll('.review-star-btn').forEach((btn) => {
+        const val = Number(btn.getAttribute('data-star'));
+        btn.className = val <= selectedReviewStars
+          ? 'review-star-btn text-3xl leading-none text-amber-400 hover:scale-110 transition-transform'
+          : 'review-star-btn text-3xl leading-none text-slate-300 hover:scale-110 transition-transform';
+      });
+      const labelEl = document.getElementById('review-star-label');
+      if (labelEl) labelEl.textContent = STAR_LABELS[selectedReviewStars] || '5 / 5 — Excellent';
+    };
+
+    function subscribeToPatientReviews() {
+      const reviewsRef = collection(db, 'healers_reviews');
+      onSnapshot(reviewsRef, (snapshot) => {
+        const items = [];
+        snapshot.forEach((docSnap) => {
+          items.push(docSnap.data());
+        });
+        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderPatientReviews(items);
+      }, (err) => {
+        console.warn('Reviews listener warning:', err);
+      });
+    }
+
+    function renderPatientReviews(reviews) {
+      const listEl = document.getElementById('reviews-list-container');
+      const avgEl = document.getElementById('reviews-avg-score');
+      const countEl = document.getElementById('reviews-total-count');
+      if (!listEl) return;
+
+      if (reviews.length === 0) {
+        if (avgEl) avgEl.textContent = '5.0';
+        if (countEl) countEl.textContent = '0';
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 text-center space-y-2">
+            <p class="text-sm font-bold text-[#0D2A3A]">No reviews published yet — be the first to share your experience!</p>
+            <p class="text-xs text-slate-500">Use the form on the left to rate your consultation with Dr. Priyanka Nehra or Dr. Indu Yadav.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+      const avg = (sum / reviews.length).toFixed(1);
+      if (avgEl) avgEl.textContent = avg;
+      if (countEl) countEl.textContent = String(reviews.length);
+
+      listEl.innerHTML = reviews.map((r) => {
+        const stars = Math.min(5, Math.max(1, Number(r.rating) || 5));
+        const starsHtml = '★'.repeat(stars) + '<span class="text-slate-300">' + '★'.repeat(5 - stars) + '</span>';
+        return `
+          <article class="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-extrabold text-sm text-[#0D2A3A]">${escapeHtml(r.ownerName || 'Animal Owner')}</h3>
+                  ${r.location ? `<span class="text-[11px] text-slate-500">• ${escapeHtml(r.location)}</span>` : ''}
+                </div>
+                <p class="text-xs font-semibold text-[#0A5C5A] mt-0.5">${escapeHtml(r.serviceType || 'Consultation')} • ${escapeHtml(r.animalSpecies || 'Animal')}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-amber-400 text-base leading-none tracking-tight">${starsHtml}</div>
+                <span class="block text-[11px] text-slate-400 mt-1">${escapeHtml(r.createdAtLabel || '')}</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(r.comment || '')}</p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.handleReviewSubmit = async function (event) {
+      event.preventDefault();
+      const errEl = document.getElementById('review-form-error');
+      errEl.classList.add('hidden');
+
+      const ownerName = document.getElementById('reviewOwnerName').value.trim();
+      const serviceType = document.getElementById('reviewServiceType').value;
+      const animalSpecies = document.getElementById('reviewAnimalSpecies').value.trim();
+      const location = document.getElementById('reviewLocation').value.trim();
+      const comment = document.getElementById('reviewComment').value.trim();
+
+      if (!ownerName || !animalSpecies || !comment) {
+        errEl.textContent = 'Please enter your name, animal/pet type, and review message.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('submit-review-btn');
+      btn.disabled = true;
+      btn.textContent = 'Publishing Review...';
+
+      const reviewId = 'REV-' + Date.now();
+      const createdAtLabel = new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      try {
+        await setDoc(doc(db, 'healers_reviews', reviewId), {
+          reviewId,
+          rating: selectedReviewStars,
+          ownerName,
+          serviceType,
+          animalSpecies,
+          location,
+          comment,
+          createdAt: Date.now(),
+          createdAtLabel
+        });
+
+        document.getElementById('review-submit-form').reset();
+        setReviewRating(5);
+        showInAppToast('Thank You for Your Review!', 'Your rating and review are now live on HEALERS.', 'success');
+      } catch (err) {
+        errEl.textContent = 'Could not save review: ' + err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Review ★';
+      }
+    };
+
+    window.openPatientLoginPage = function () {
+      if (sessionMode === 'patient' && loggedInPatient) {
+        navigateTo('chat');
+      } else {
+        navigateTo('patient-login');
+      }
+    };
+
+    window.openDoctorLoginPage = function () {
+      if (sessionMode === 'doctor' && loggedInDoctor) {
+        navigateTo('chat');
+      } else {
+        navigateTo('doctor-login');
+      }
+    };
+
+    window.selectService = function (serviceKey, shouldNavigate = true) {
+      currentServiceKey = SERVICES[serviceKey] ? serviceKey : 'farm';
+      const srv = SERVICES[currentServiceKey];
+      const isBilingual = srv.id === 'farm' || srv.id === 'feed';
+
+      document.querySelectorAll('.service-pill').forEach((pill) => {
+        const isSelected = pill.getAttribute('data-service') === currentServiceKey;
+        pill.className = isSelected
+          ? 'service-pill p-3.5 rounded-xl border-2 border-brand-700 bg-brand-50 text-brand-900 text-left transition-all shadow-xs'
+          : 'service-pill p-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-brand-400 text-left transition-all';
+      });
+
+      document.getElementById('payable-fee-display').textContent = srv.fee;
+      document.getElementById('payable-fee-inline').textContent = srv.fee;
+      document.getElementById('speciesBreed').placeholder = srv.placeholder;
+
+      // Toggle English-only for Pet Animals vs English / Hindi for Farm & Nutrition
+      const setHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setText('sec1-heading', isBilingual ? 'Owner Details & Chat Credentials / पशुपालक का विवरण एवं चैट पिन' : 'Owner Details & Chat Credentials');
+      setHtml('lbl-ownerName', (isBilingual ? 'Owner Full Name / पशुपालक का नाम' : 'Owner Full Name') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-ownerMobile', (isBilingual ? 'Mobile Number / मोबाइल नंबर' : 'Mobile Number') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-accessPin', (isBilingual ? 'Create 4-Digit PIN / 4-अंकों का पिन' : 'Create 4-Digit PIN') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-areaLocation', (isBilingual ? 'Area / Location / गाँव, शहर एवं राज्य' : 'Area / Location (Village, Town/City, State)') + ' <span class="text-red-500">*</span>');
+
+      setText('sec2-heading', isBilingual ? 'Animal Profile & Health History / पशु का विवरण एवं स्वास्थ्य इतिहास' : 'Pet Profile & Health History');
+      setHtml('lbl-speciesBreed', (isBilingual ? 'Species & Breed / पशु की प्रजाति एवं नस्ल' : 'Species & Breed') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-ageWeight', (isBilingual ? 'Age & Body Weight / आयु एवं अनुमानित वजन' : 'Age & Approximate Body Weight') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-gender', (isBilingual ? 'Gender / लिंग' : 'Gender') + ' <span class="text-red-500">*</span>');
+      setText('opt-gender-male', isBilingual ? 'Male / नर' : 'Male');
+      setText('opt-gender-female', isBilingual ? 'Female / मादा' : 'Female');
+      setText('opt-gender-neutered', isBilingual ? 'Neutered / बधियाकृत' : 'Neutered / Spayed');
+
+      setHtml('lbl-vaccination', (isBilingual ? '💉 Vaccination History / टीकाकरण का इतिहास' : '💉 Vaccination History') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-deworming', (isBilingual ? '🪱 Deworming History / पेट के कीड़ों की दवा' : '🪱 Deworming History') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-pregnancy', (isBilingual ? '🤰 Pregnancy / Lactation Status / गाभिन या दुधारू स्थिति' : '🤰 Pregnancy / Lactation Status') + ' <span class="text-red-500">*</span>');
+      setText('lbl-prevMed', isBilingual ? '💊 Previous Medication / पहले दी गई दवा या उपचार (Optional)' : '💊 Previous Medication / Treatment Given (Optional)');
+      setText('lbl-medPhotos', isBilingual ? '📸 Upload Photos of Previous Medicines / पुरानी दवा की शीशी या पर्ची की फोटो (Up to 3 photos)' : '📸 Upload Photos of Previous Medicines / Vial Labels / Old Prescriptions (Up to 3 photos)');
+
+      setText('sec3-heading', isBilingual ? 'Clinical Symptoms / Diet Goal & Attachments / मुख्य समस्या या आहार लक्ष्य एवं फोटो' : 'Clinical Symptoms & Attachments');
+      setText('lbl-animalPhotos', isBilingual ? '📸 Upload Animal Photos / पशु की फोटो अपलोड करें' : '📸 Upload Photos of Pet');
+      setText('desc-animalPhotos', isBilingual ? 'Affected area, swelling, posture, or feed sample / प्रभावित हिस्से या चारे की फोटो।' : 'Affected area, posture, skin lesion, or swelling (Up to 3 photos, auto-compressed).');
+      setText('lbl-testReports', isBilingual ? '📄 Upload Test Reports / जांच रिपोर्ट अपलोड करें' : '📄 Upload Test Reports (If Done)');
+      setText('desc-testReports', isBilingual ? 'Blood, milk test, X-ray, or ultrasound report / खून, दूध या एक्स-रे रिपोर्ट (यदि हो)।' : 'Blood work, X-ray, ultrasound, or prescription photo/PDF.');
+
+      setText('sec4-heading', isBilingual ? 'Consultation Fee Payment Proof / परामर्श शुल्क भुगतान प्रमाण' : 'Mandatory Consultation Fee Payment Proof');
+      setText('lbl-payableFee', isBilingual ? 'Payable Fee / देय शुल्क:' : 'Payable Fee:');
+      setHtml('lbl-utr', (isBilingual ? '12-Digit UPI UTR / 12-अंकों का यूटीआर नंबर' : '12-Digit UPI UTR / Reference ID') + ' <span class="text-red-500">*</span>');
+      setHtml('lbl-payShot', (isBilingual ? 'Upload Payment Screenshot / भुगतान का स्क्रीनशॉट' : 'Upload Payment Screenshot') + ' <span class="text-red-500">*</span>');
+
+      // Update select dropdown option labels (Hindi/English for Farm & Feed, English-only for Pet)
+      const vacSel = document.getElementById('vaccinationStatus');
+      if (vacSel && vacSel.options.length >= 5) {
+        vacSel.options[0].text = isBilingual ? 'Select vaccination history / टीकाकरण स्थिति चुनें...' : 'Select vaccination history...';
+        vacSel.options[1].text = isBilingual ? 'Up to date / सभी टीके समय पर लगे हैं' : 'Up to date (All scheduled vaccines given)';
+        vacSel.options[2].text = isBilingual ? 'Partially vaccinated / आंशिक टीकाकरण' : 'Partially vaccinated';
+        vacSel.options[3].text = isBilingual ? 'Not vaccinated / टीका नहीं लगा है' : 'Not vaccinated';
+        vacSel.options[4].text = isBilingual ? 'Unknown / जानकारी नहीं है' : 'Unknown / Not sure';
+      }
+
+      const dewSel = document.getElementById('dewormingStatus');
+      if (dewSel && dewSel.options.length >= 5) {
+        dewSel.options[0].text = isBilingual ? 'Select deworming history / कृमिनाशक दवा की स्थिति चुनें...' : 'Select deworming history...';
+        dewSel.options[1].text = isBilingual ? 'Within last 3 months / पिछले 3 महीनों में दी गई' : 'Within last 3 months';
+        dewSel.options[2].text = isBilingual ? '3–6 months ago / 3 से 6 महीने पहले' : '3–6 months ago';
+        dewSel.options[3].text = isBilingual ? 'Overdue / 6 महीने से अधिक या कभी नहीं दी' : 'Overdue (More than 6 months / Never done)';
+        dewSel.options[4].text = isBilingual ? 'Unknown / जानकारी नहीं है' : 'Unknown / Not sure';
+      }
+
+      const pregSel = document.getElementById('pregnancyStatus');
+      if (pregSel && pregSel.options.length >= 8) {
+        pregSel.options[0].text = isBilingual ? 'Select pregnancy / lactation status / गाभिन स्थिति चुनें...' : 'Select pregnancy / lactation status...';
+        pregSel.options[1].text = isBilingual ? 'Not Pregnant (Empty) / खाली (गाभिन नहीं है)' : 'Not Pregnant (Empty)';
+        pregSel.options[2].text = isBilingual ? 'Pregnant — Early / गाभिन (शुरुआती 1–3 महीने)' : 'Pregnant — Early (1st Trimester)';
+        pregSel.options[3].text = isBilingual ? 'Pregnant — Mid / गाभिन (मध्य 4–6 महीने)' : 'Pregnant — Mid (2nd Trimester)';
+        pregSel.options[4].text = isBilingual ? 'Pregnant — Advanced / गाभिन (अंतिम 7–9 महीने)' : 'Pregnant — Advanced (3rd Trimester)';
+        pregSel.options[5].text = isBilingual ? 'Recently Calved / Lactating / हाल ही में ब्याई है (दुधारू)' : 'Recently Whelped / Queened / Lactating';
+        pregSel.options[6].text = isBilingual ? 'Not Applicable / लागू नहीं (नर पशु)' : 'Not Applicable (Male / Neutered)';
+        pregSel.options[7].text = isBilingual ? 'Unknown / जांच नहीं हुई है' : 'Unknown / Not Checked';
+      }
+
+      const problemLabelEl = document.getElementById('mainProblemLabel');
+      const problemInputEl = document.getElementById('mainProblem');
+      const formMicBtn = document.getElementById('form-mic-btn');
+      if (problemLabelEl && srv.problemLabel) {
+        problemLabelEl.innerHTML = `${escapeHtml(srv.problemLabel)} <span class="text-red-500">*</span>`;
+      }
+      if (problemInputEl && srv.problemPlaceholder) {
+        problemInputEl.placeholder = srv.problemPlaceholder;
+      }
+      if (formMicBtn && activeMicButtonId !== 'form-mic-btn') {
+        formMicBtn.innerHTML = srv.id === 'feed'
+          ? '<span>🎙️ Speak Nutrition Goal / बोलकर बताएं</span>'
+          : (srv.id === 'farm' ? '<span>🎙️ Speak Symptoms / बोलकर बताएं</span>' : '<span>🎙️ Speak Symptoms</span>');
+      }
+
+      if (shouldNavigate) {
+        navigateTo('form');
+      }
+    };
+
+    // =========================================================
+    // FORM ATTACHMENTS & STRICT 12-DIGIT UTR VALIDATION
+    // =========================================================
+    window.previewAnimalPhotos = async function (event) {
+      const files = Array.from(event.target.files || []).slice(0, 3);
+      const grid = document.getElementById('photoPreviewGrid');
+      grid.innerHTML = '';
+      pendingFormPhotos = [];
+
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file, 800, 0.7);
+          pendingFormPhotos.push({ name: file.name, dataUrl });
+          const img = document.createElement('img');
+          img.src = dataUrl;
+          img.className = 'w-14 h-14 rounded-xl object-cover border border-slate-300';
+          grid.appendChild(img);
+        } catch (err) {
+          console.warn('Photo compression failed:', err);
+        }
+      }
+    };
+
+    window.previewMedicationPhotos = async function (event) {
+      const files = Array.from(event.target.files || []).slice(0, 3);
+      const grid = document.getElementById('medicationPhotoPreviewGrid');
+      grid.innerHTML = '';
+      pendingMedicationPhotos = [];
+
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file, 800, 0.7);
+          pendingMedicationPhotos.push({ name: file.name, dataUrl });
+          const img = document.createElement('img');
+          img.src = dataUrl;
+          img.className = 'w-14 h-14 rounded-xl object-cover border border-slate-300';
+          grid.appendChild(img);
+        } catch (err) {
+          console.warn('Medication photo compression failed:', err);
+        }
+      }
+    };
+
+    window.handleReportUpload = async function (event) {
+      const files = Array.from(event.target.files || []).slice(0, 3);
+      const list = document.getElementById('reportFileList');
+      list.innerHTML = '';
+      pendingFormReports = [];
+
+      for (const file of files) {
+        const li = document.createElement('li');
+        li.textContent = `• ${file.name}`;
+        list.appendChild(li);
+        if (file.type.startsWith('image/')) {
+          try {
+            const dataUrl = await compressImageFile(file, 900, 0.72);
+            pendingFormReports.push({ name: file.name, dataUrl });
+          } catch (e) {}
+        } else {
+          pendingFormReports.push({ name: file.name, dataUrl: '' });
+        }
+      }
+    };
+
+    window.handlePaymentScreenshot = async function (event) {
+      const file = event.target.files[0];
+      const box = document.getElementById('payment-shot-preview-box');
+      const thumb = document.getElementById('payment-shot-thumb');
+      if (!file) {
+        pendingPaymentShot = null;
+        box.classList.add('hidden');
+        return;
+      }
+      try {
+        const compressed = await compressImageFile(file, 850, 0.75);
+        pendingPaymentShot = compressed;
+        thumb.src = compressed;
+        box.classList.remove('hidden');
+      } catch (err) {
+        pendingPaymentShot = null;
+        box.classList.add('hidden');
+      }
+    };
+
+    function isValidStrictUtr(utr) {
+      if (!/^\d{12}$/.test(utr)) return false;
+      if (/^(\d)\1{11}$/.test(utr)) return false;
+      const blocked = new Set([
+        '123456789012',
+        '012345678901',
+        '987654321098',
+        '123456123456',
+        '112233445566'
+      ]);
+      if (blocked.has(utr)) return false;
+      return true;
+    }
+
+    window.handleFormSubmit = async function (event) {
+      event.preventDefault();
+      const errBox = document.getElementById('form-validation-error');
+      errBox.classList.add('hidden');
+      errBox.textContent = '';
+
+      const ownerName = document.getElementById('ownerName').value.trim();
+      const ownerMobile = document.getElementById('ownerMobile').value.trim();
+      const accessPin = document.getElementById('accessPin').value.trim();
+      const areaLocation = document.getElementById('areaLocation').value.trim();
+      const species = document.getElementById('speciesBreed').value.trim();
+      const ageWeight = document.getElementById('ageWeight').value.trim();
+      const genderInput = document.querySelector('input[name="gender"]:checked');
+      const vaccination = document.getElementById('vaccinationStatus').value;
+      const deworming = document.getElementById('dewormingStatus').value;
+      const pregnancy = document.getElementById('pregnancyStatus').value;
+      const previousMedication = document.getElementById('previousMedication').value.trim() || 'None reported';
+      const problem = document.getElementById('mainProblem').value.trim();
+      const transactionId = document.getElementById('transactionId').value.trim();
+      const consentChecked = document.getElementById('consentCheck').checked;
+
+      const showError = (msg) => {
+        errBox.textContent = '⚠️ ' + msg;
+        errBox.classList.remove('hidden');
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+
+      if (!ownerName) return showError('Please enter the owner full name.');
+      if (!/^\d{10}$/.test(ownerMobile)) return showError('Please enter a valid 10-digit mobile number.');
+      if (!/^\d{4}$/.test(accessPin)) return showError('Please create a 4-digit numeric Chat PIN.');
+      if (!areaLocation || !species || !ageWeight || !genderInput || !vaccination || !deworming || !pregnancy || !problem) {
+        return showError('Please complete all required animal profile, pregnancy status, and clinical symptom fields.');
+      }
+      if (!isValidStrictUtr(transactionId)) {
+        return showError('Invalid UPI UTR: Enter a genuine 12-digit numeric UPI UTR/Reference ID (dummy or non-12-digit numbers are rejected).');
+      }
+      if (!pendingPaymentShot) {
+        return showError('Payment receipt screenshot is mandatory. Please attach your UPI payment screenshot.');
+      }
+      if (!consentChecked) {
+        return showError('Please tick the payment verification confirmation checkbox.');
+      }
+
+      const submitBtn = document.getElementById('submit-case-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Saving Case &amp; Payment Proof...</span>';
+
+      const srv = SERVICES[currentServiceKey];
+      const caseId = 'HLR-' + Math.floor(100000 + Math.random() * 900000);
+      const nowLabel = new Date().toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const casePayload = {
+        caseId,
+        serviceKey: srv.id,
+        serviceLabel: srv.label,
+        fee: srv.fee,
+        ownerName,
+        ownerMobile,
+        accessPin,
+        areaLocation,
+        species,
+        ageWeight,
+        gender: genderInput.value,
+        vaccination,
+        deworming,
+        pregnancy,
+        previousMedication,
+        medicationPhotos: pendingMedicationPhotos,
+        problem,
+        transactionId,
+        paymentScreenshot: pendingPaymentShot,
+        paymentStatus: 'pending_payment',
+        status: 'pending_payment',
+        animalPhotos: pendingFormPhotos,
+        testReports: pendingFormReports,
+        createdAt: Date.now(),
+        chatExpiresAt: Date.now() + (7 * 24 * 60 * 60 * 1000),
+        createdAtLabel: nowLabel,
+        messages: [
+          {
+            id: 'msg_' + Date.now(),
+            senderRole: 'patient',
+            senderName: ownerName,
+            text: `New ${srv.label} (${srv.fee}) consultation submitted.\nUTR: ${transactionId}\nPrevious Medication: ${previousMedication}\nSymptoms: ${problem}`,
+            attachmentUrl: pendingFormPhotos[0] ? pendingFormPhotos[0].dataUrl : '',
+            timestampLabel: nowLabel
+          }
+        ]
+      };
+
+      try {
+        await setDoc(doc(db, 'healers_cases', caseId), casePayload);
+        sendEmailJsNewCaseAlert(casePayload, false).catch(() => {});
+
+        lastCreatedCase = casePayload;
+        document.getElementById('modal-summary').innerHTML = `
+          <p><strong>Case ID:</strong> <span class="font-mono text-brand-800 font-bold">${escapeHtml(caseId)}</span></p>
+          <p><strong>Service &amp; Fee:</strong> ${escapeHtml(srv.label)} (${escapeHtml(srv.fee)})</p>
+          <p><strong>12-Digit UTR:</strong> <span class="font-mono">${escapeHtml(transactionId)}</span> (Pending Doctor Audit)</p>
+          <p><strong>Chat Login Mobile:</strong> <span class="font-mono">${escapeHtml(ownerMobile)}</span> | <strong>PIN:</strong> <span class="font-mono">${escapeHtml(accessPin)}</span></p>
+        `;
+        document.getElementById('confirmation-modal').classList.remove('hidden');
+
+        document.getElementById('consultation-form').reset();
+        pendingFormPhotos = [];
+        pendingMedicationPhotos = [];
+        pendingFormReports = [];
+        pendingPaymentShot = null;
+        document.getElementById('photoPreviewGrid').innerHTML = '';
+        document.getElementById('medicationPhotoPreviewGrid').innerHTML = '';
+        document.getElementById('reportFileList').innerHTML = '';
+        document.getElementById('payment-shot-preview-box').classList.add('hidden');
+      } catch (err) {
+        showError('Database save error: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Submit Case &amp; Open In-Site Chat Room</span><span>✓</span>';
+      }
+    };
+
+    window.copyCaseSummary = function () {
+      if (!lastCreatedCase) return;
+      const text = `HEALERS Consultation\nCase ID: ${lastCreatedCase.caseId}\nMobile: ${lastCreatedCase.ownerMobile}\nPIN: ${lastCreatedCase.accessPin}\nUTR: ${lastCreatedCase.transactionId}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✓ Copied to Clipboard!';
+      setTimeout(() => { btn.textContent = '📋 Copy Case ID, Mobile & PIN'; }, 2500);
+    };
+
+    window.enterNewlyCreatedChat = function () {
+      document.getElementById('confirmation-modal').classList.add('hidden');
+      if (!lastCreatedCase) return;
+      sessionMode = 'patient';
+      loggedInPatient = {
+        mobile: lastCreatedCase.ownerMobile,
+        pin: lastCreatedCase.accessPin
+      };
+      loggedInDoctor = null;
+      activeCaseId = lastCreatedCase.caseId;
+      navigateTo('chat');
+      startCasesListener();
+    };
+
+    // =========================================================
+    // SEPARATE PATIENT & DOCTOR LOGIN HANDLERS
+    // =========================================================
+    window.handlePatientLogin = function (event) {
+      event.preventDefault();
+      const mobile = document.getElementById('loginPatientMobile').value.trim();
+      const pin = document.getElementById('loginPatientPin').value.trim();
+      const errEl = document.getElementById('patient-login-error');
+      errEl.classList.add('hidden');
+
+      if (!/^\d{10}$/.test(mobile) || !/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'Enter a valid 10-digit mobile number and 4-digit PIN.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      sessionMode = 'patient';
+      loggedInPatient = { mobile, pin };
+      loggedInDoctor = null;
+      activeCaseId = null;
+      navigateTo('chat');
+      startCasesListener();
+    };
+
+    window.handleDoctorLogin = function (event) {
+      event.preventDefault();
+      const docChoice = document.getElementById('loginDoctorSelect').value;
+      const passcode = document.getElementById('loginDoctorPasscode').value.trim();
+      const errEl = document.getElementById('doctor-login-error');
+      errEl.classList.add('hidden');
+
+      if (passcode !== DOCTOR_PASSCODE) {
+        errEl.textContent = 'Incorrect clinic passcode. Please check with HEALERS admin.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      sessionMode = 'doctor';
+      loggedInDoctor = docChoice;
+      loggedInPatient = null;
+      activeCaseId = null;
+      navigateTo('chat');
+      startCasesListener();
+    };
+
+    window.logoutPortal = function () {
+      const previousRole = sessionMode;
+      if (unsubscribeCases) {
+        unsubscribeCases();
+        unsubscribeCases = null;
+      }
+      sessionMode = null;
+      loggedInPatient = null;
+      loggedInDoctor = null;
+      liveCasesList = [];
+      activeCaseId = null;
+      initialSnapshotLoaded = false;
+      knownCaseIds.clear();
+      knownMessageCounts.clear();
+
+      if (previousRole === 'doctor') {
+        document.getElementById('loginDoctorPasscode').value = '';
+        navigateTo('doctor-login');
+      } else {
+        document.getElementById('loginPatientPin').value = '';
+        navigateTo('patient-login');
+      }
+    };
+
+    // =========================================================
+    // REAL-TIME FIRESTORE LISTENER & LIVE POP-UP ALERTS
+    // =========================================================
+    function startCasesListener() {
+      if (unsubscribeCases) unsubscribeCases();
+      initialSnapshotLoaded = false;
+      knownCaseIds.clear();
+      knownMessageCounts.clear();
+
+      const isDoctor = sessionMode === 'doctor';
+      document.getElementById('doctor-command-bar').classList.toggle('hidden', !isDoctor);
+      document.getElementById('doctor-qr-admin-box').classList.toggle('hidden', !isDoctor);
+      document.getElementById('doctor-payment-audit-card').classList.toggle('hidden', !isDoctor);
+      document.getElementById('doctor-templates-bar').classList.toggle('hidden', !isDoctor);
+      document.getElementById('patient-session-bar').classList.toggle('hidden', isDoctor);
+      document.getElementById('new-case-link-btn').classList.toggle('hidden', isDoctor);
+
+      if (isDoctor) {
+        const docTitle = loggedInDoctor === 'indu'
+          ? 'Dr. Indu Yadav (Veterinary Surgery & Radiology)'
+          : 'Dr. Priyanka Nehra (VPHE & Nutrition)';
+        document.getElementById('portal-main-heading').textContent = 'HEALERS Clinical Command Workspace';
+        document.getElementById('portal-main-subtitle').textContent = 'Audit patient UTR receipts & issue clinical prescriptions.';
+        document.getElementById('doctor-active-profile-label').textContent = docTitle;
+        document.getElementById('case-list-heading').textContent = 'Patient Consultation Queue';
+      } else {
+        document.getElementById('portal-main-heading').textContent = 'My Patient Consultation Room';
+        document.getElementById('portal-main-subtitle').textContent = 'Chat directly with your HEALERS veterinarian.';
+        document.getElementById('patient-session-label').textContent = `Mobile: ${loggedInPatient.mobile}`;
+        document.getElementById('case-list-heading').textContent = 'Your Consultations';
+      }
+
+      const casesRef = collection(db, 'healers_cases');
+      const q = isDoctor
+        ? casesRef
+        : query(casesRef, where('ownerMobile', '==', loggedInPatient.mobile));
+
+      unsubscribeCases = onSnapshot(q, (snapshot) => {
+        const fetched = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (!isDoctor && data.accessPin !== loggedInPatient.pin) return;
+          fetched.push(data);
+        });
+
+        fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (initialSnapshotLoaded) {
+          fetched.forEach((c) => {
+            const msgCount = Array.isArray(c.messages) ? c.messages.length : 0;
+            if (!knownCaseIds.has(c.caseId)) {
+              if (isDoctor) {
+                triggerLiveAlert(
+                  `New Case: ${c.serviceLabel} (${c.fee})`,
+                  `${c.ownerName} • ${c.species} • UTR: ${c.transactionId}`,
+                  'warn'
+                );
+              }
+            } else {
+              const prevCount = knownMessageCounts.get(c.caseId) || 0;
+              if (msgCount > prevCount) {
+                const latestMsg = c.messages[msgCount - 1];
+                if (isDoctor && latestMsg.senderRole === 'patient') {
+                  triggerLiveAlert(
+                    `Patient Reply (${c.caseId})`,
+                    `${c.ownerName}: ${latestMsg.text.slice(0, 80)}`,
+                    'info'
+                  );
+                } else if (!isDoctor && latestMsg.senderRole === 'doctor') {
+                  triggerLiveAlert(
+                    `Doctor Reply Received!`,
+                    `${latestMsg.senderName} replied to ${c.species} (${c.caseId})`,
+                    'reply'
+                  );
+                }
+              }
+            }
+          });
+        }
+
+        knownCaseIds.clear();
+        knownMessageCounts.clear();
+        fetched.forEach((c) => {
+          knownCaseIds.add(c.caseId);
+          knownMessageCounts.set(c.caseId, Array.isArray(c.messages) ? c.messages.length : 0);
+        });
+        initialSnapshotLoaded = true;
+
+        liveCasesList = fetched;
+        renderPortalWorkspace();
+      }, (err) => {
+        showInAppToast('Sync Warning', err.message, 'warn');
+      });
+    }
+
+    window.setDoctorCaseFilter = function (filterKey) {
+      doctorCaseFilter = filterKey;
+      document.querySelectorAll('.doc-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-filter') === filterKey;
+        btn.className = active
+          ? 'doc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-500 text-slate-950'
+          : 'doc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700';
+      });
+      renderPortalWorkspace();
+    };
+
+    function getFilteredCases() {
+      if (sessionMode !== 'doctor' || doctorCaseFilter === 'all') return liveCasesList;
+      return liveCasesList.filter((c) => {
+        const payState = c.paymentStatus || 'pending_payment';
+        if (doctorCaseFilter === 'pending_payment') return payState === 'pending_payment';
+        if (doctorCaseFilter === 'verified_paid') return payState === 'verified_paid';
+        if (doctorCaseFilter === 'replied') return c.status === 'replied';
+        return true;
+      });
+    }
+
+    function renderPortalWorkspace() {
+      const isDoctor = sessionMode === 'doctor';
+      const visibleCases = getFilteredCases();
+      const listContainer = document.getElementById('case-list-container');
+
+      if (visibleCases.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs ${isDoctor ? 'text-slate-400' : 'text-slate-500'} py-4 text-center">${
+          isDoctor
+            ? 'No cases match this queue filter.'
+            : 'No cases found for this Mobile + PIN combination. Check your PIN or submit a new case.'
+        }</p>`;
+        document.getElementById('chat-room-header').innerHTML = `<span class="font-bold text-sm">Select or submit a consultation case</span>`;
+        document.getElementById('chat-messages-feed').innerHTML = '';
+        document.getElementById('chat-case-summary-card').innerHTML = '';
+        if (isDoctor) document.getElementById('doctor-payment-audit-card').innerHTML = '';
+        return;
+      }
+
+      if (!activeCaseId || !visibleCases.some((c) => c.caseId === activeCaseId)) {
+        activeCaseId = visibleCases[0].caseId;
+      }
+
+      listContainer.innerHTML = visibleCases.map((c) => {
+        const selected = c.caseId === activeCaseId;
+        const payState = c.paymentStatus || 'pending_payment';
+        const chatState = getChatWindowState(c);
+        const badge = payState === 'verified_paid'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">✓ Paid</span>'
+          : payState === 'flagged_fake'
+            ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[10px] font-bold">✕ Flagged</span>'
+            : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">⏳ Audit UTR</span>';
+
+        const expiryTag = chatState.isExpired
+          ? '<span class="px-1.5 py-0.5 rounded bg-slate-500/20 text-slate-400 text-[10px] font-bold">7d Ended</span>'
+          : `<span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-600 text-[10px] font-bold">${chatState.daysRemaining}d left</span>`;
+
+        const cardCls = isDoctor
+          ? (selected ? 'bg-slate-800 border-teal-400 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:bg-slate-800/70')
+          : (selected ? 'bg-brand-50 border-brand-600 text-slate-900' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100');
+
+        return `
+          <button type="button" onclick="selectActiveCase('${escapeHtml(c.caseId)}')" class="w-full text-left p-3 rounded-xl border transition-all ${cardCls}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold">${escapeHtml(c.caseId)}</span>
+              <div class="flex items-center gap-1">${expiryTag}${badge}</div>
+            </div>
+            <p class="font-bold text-xs mt-1 truncate">${escapeHtml(c.ownerName)} • ${escapeHtml(c.species)}</p>
+            <p class="text-[11px] opacity-75 mt-0.5">${escapeHtml(c.serviceLabel)} (${escapeHtml(c.fee)})</p>
+          </button>
+        `;
+      }).join('');
+
+      const activeCase = visibleCases.find((c) => c.caseId === activeCaseId) || visibleCases[0];
+      renderActiveCaseDetails(activeCase);
+    }
+
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+    function getChatWindowState(c) {
+      const baseStart = c.createdAt || Date.now();
+      const expiresAt = c.chatExpiresAt || (baseStart + SEVEN_DAYS_MS);
+      const remainingMs = expiresAt - Date.now();
+      const isExpired = remainingMs <= 0;
+      const daysRemaining = isExpired ? 0 : Math.max(1, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
+      const expiryDateLabel = new Date(expiresAt).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      return { expiresAt, isExpired, daysRemaining, expiryDateLabel };
+    }
+
+    window.extendChatWindowBy7Days = async function (caseId) {
+      try {
+        const newExpiry = Date.now() + SEVEN_DAYS_MS;
+        await updateDoc(doc(db, 'healers_cases', caseId), {
+          chatExpiresAt: newExpiry
+        });
+        showInAppToast('Chat Extended +7 Days', `Free follow-up chat unlocked for ${caseId} for 7 more days.`, 'success');
+      } catch (err) {
+        showInAppToast('Extension Failed', err.message, 'warn');
+      }
+    };
+
+    window.startRenewalConsultation = function () {
+      const activeCase = liveCasesList.find((c) => c.caseId === activeCaseId);
+      const targetService = (activeCase && activeCase.serviceKey) ? activeCase.serviceKey : 'farm';
+      selectService(targetService, true);
+      if (activeCase) {
+        document.getElementById('ownerName').value = activeCase.ownerName || '';
+        document.getElementById('ownerMobile').value = activeCase.ownerMobile || '';
+        document.getElementById('accessPin').value = activeCase.accessPin || '';
+        document.getElementById('areaLocation').value = activeCase.areaLocation || '';
+        document.getElementById('speciesBreed').value = activeCase.species || '';
+        document.getElementById('ageWeight').value = activeCase.ageWeight || '';
+      }
+      showInAppToast('New Consultation Started', 'Owner & animal details pre-filled. Complete fresh UPI payment to start a new 7-day chat.', 'info');
+    };
+
+    window.selectActiveCase = function (caseId) {
+      activeCaseId = caseId;
+      renderPortalWorkspace();
+    };
+
+    function renderActiveCaseDetails(c) {
+      const isDoctor = sessionMode === 'doctor';
+      const payState = c.paymentStatus || 'pending_payment';
+      const chatState = getChatWindowState(c);
+
+      // 1. Chat Room Header
+      const headerEl = document.getElementById('chat-room-header');
+      headerEl.className = isDoctor
+        ? 'px-5 py-4 bg-slate-900 border-b border-slate-800 text-white flex flex-wrap items-center justify-between gap-3 shrink-0'
+        : 'px-5 py-4 bg-[#0A5C5A] text-white flex flex-wrap items-center justify-between gap-3 shrink-0';
+
+      const windowBadgeHtml = chatState.isExpired
+        ? `<span class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-100 text-[11px] font-bold">⏳ 7-Day Free Chat Expired (${escapeHtml(chatState.expiryDateLabel)})</span>`
+        : `<span class="px-2.5 py-1 rounded-full bg-white/15 text-teal-50 text-[11px] font-bold">🕒 Free Chat: ${chatState.daysRemaining} day(s) left (ends ${escapeHtml(chatState.expiryDateLabel)})</span>`;
+
+      headerEl.innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold text-sm sm:text-base">${escapeHtml(c.ownerName)} — ${escapeHtml(c.species)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/15 font-mono text-xs">${escapeHtml(c.caseId)}</span>
+          </div>
+          <p class="text-xs opacity-85 mt-0.5">${escapeHtml(c.serviceLabel)} (${escapeHtml(c.fee)}) • UTR: <span class="font-mono">${escapeHtml(c.transactionId)}</span></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          ${windowBadgeHtml}
+          <div class="text-xs font-bold px-3 py-1 rounded-full ${payState === 'verified_paid' ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400 text-slate-950'}">
+            ${payState === 'verified_paid' ? '✓ Payment Verified' : (payState === 'flagged_fake' ? '✕ Flagged UTR' : '⏳ Pending Payment Audit')}
+          </div>
+        </div>
+      `;
+
+      // 2. Doctor Payment Audit Card
+      if (isDoctor) {
+        const auditCard = document.getElementById('doctor-payment-audit-card');
+        auditCard.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-amber-300 uppercase tracking-wider">UTR &amp; Receipt Audit</span>
+            <span class="font-mono text-slate-300">${escapeHtml(c.fee)}</span>
+          </div>
+          <p><strong>12-Digit UTR:</strong> <span class="font-mono text-white select-all">${escapeHtml(c.transactionId)}</span></p>
+          <p><strong>7-Day Chat Window:</strong> <span class="${chatState.isExpired ? 'text-rose-400 font-bold' : 'text-emerald-300 font-bold'}">${chatState.isExpired ? 'Expired on ' + escapeHtml(chatState.expiryDateLabel) : chatState.daysRemaining + ' day(s) remaining (until ' + escapeHtml(chatState.expiryDateLabel) + ')'}</span></p>
+          ${c.paymentScreenshot ? `
+            <a href="${c.paymentScreenshot}" target="_blank" rel="noopener" class="block">
+              <img src="${c.paymentScreenshot}" alt="UPI Payment Screenshot" class="w-full max-h-44 object-contain rounded-xl border border-slate-700 bg-slate-950 p-1" />
+              <span class="block text-[11px] text-teal-300 mt-1 underline">Click receipt to view full size</span>
+            </a>
+          ` : '<p class="text-rose-400">No screenshot attached.</p>'}
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="updateCasePaymentStatus('${escapeHtml(c.caseId)}', 'verified_paid')" class="py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
+              ✓ Verify Paid
+            </button>
+            <button type="button" onclick="updateCasePaymentStatus('${escapeHtml(c.caseId)}', 'flagged_fake')" class="py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-200 font-bold text-xs">
+              ✕ Flag Fake UTR
+            </button>
+          </div>
+          <button type="button" onclick="extendChatWindowBy7Days('${escapeHtml(c.caseId)}')" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-teal-300 font-bold text-xs">
+            🔄 Grant +7 Days Free Follow-Up Extension
+          </button>
+        `;
+      }
+
+      // 3. Clinical Summary Sidebar Card
+      const photosHtml = (c.animalPhotos || []).map((p) =>
+        `<a href="${p.dataUrl}" target="_blank" rel="noopener"><img src="${p.dataUrl}" alt="Animal" class="w-14 h-14 rounded-lg object-cover border border-slate-500/40" /></a>`
+      ).join('');
+
+      const medPhotosHtml = (c.medicationPhotos || []).map((p) =>
+        `<a href="${p.dataUrl}" target="_blank" rel="noopener"><img src="${p.dataUrl}" alt="Previous Medication" class="w-14 h-14 rounded-lg object-cover border border-amber-400/50" /></a>`
+      ).join('');
+
+      document.getElementById('chat-case-summary-card').innerHTML = `
+        <p class="font-extrabold uppercase tracking-wider ${isDoctor ? 'text-teal-300' : 'text-brand-800'}">Animal Clinical Profile</p>
+        <div class="space-y-2 leading-relaxed">
+          <p><strong>Species/Breed:</strong> ${escapeHtml(c.species)}</p>
+          <p><strong>Age/Weight:</strong> ${escapeHtml(c.ageWeight)} (${escapeHtml(c.gender)})</p>
+          <p><strong>Location:</strong> ${escapeHtml(c.areaLocation)}</p>
+          <div class="pt-1.5 pb-1.5 border-y ${isDoctor ? 'border-slate-800' : 'border-slate-100'} space-y-1.5">
+            <p><strong>💉 Vaccination History:</strong> ${escapeHtml(c.vaccination)}</p>
+            <p><strong>🪱 Deworming History:</strong> ${escapeHtml(c.deworming)}</p>
+            <p><strong>🤰 Pregnancy Status:</strong> ${escapeHtml(c.pregnancy || 'Not specified')}</p>
+          </div>
+          <p><strong>💊 Previous Medication:</strong> ${escapeHtml(c.previousMedication || 'None reported')}</p>
+          <p><strong>Symptoms:</strong> ${escapeHtml(c.problem)}</p>
+        </div>
+        ${photosHtml ? `<div class="space-y-1 pt-1"><p class="text-[11px] font-bold opacity-75">Animal Photos:</p><div class="flex flex-wrap gap-2">${photosHtml}</div></div>` : ''}
+        ${medPhotosHtml ? `<div class="space-y-1 pt-1"><p class="text-[11px] font-bold opacity-75">Previous Medication Photos:</p><div class="flex flex-wrap gap-2">${medPhotosHtml}</div></div>` : ''}
+      `;
+
+      // 4. Gate Chat Composer (Doctor Payment Gate + Patient 7-Day Free Window Gate)
+      const composerForm = document.getElementById('chat-composer-form');
+      const expiredBanner = document.getElementById('chat-expired-banner');
+      const composerInput = document.getElementById('chatMessageInput');
+      const sendBtn = document.getElementById('send-chat-btn');
+
+      if (!isDoctor && chatState.isExpired) {
+        composerForm.classList.add('hidden');
+        expiredBanner.classList.remove('hidden');
+        const renewBtn = document.getElementById('renew-consult-btn');
+        if (renewBtn) {
+          renewBtn.textContent = `Book New ${c.serviceLabel} (${c.fee}) →`;
+        }
+      } else {
+        expiredBanner.classList.add('hidden');
+        composerForm.classList.remove('hidden');
+
+        if (isDoctor && payState !== 'verified_paid') {
+          composerInput.disabled = true;
+          sendBtn.disabled = true;
+          composerInput.className = 'flex-1 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-400 placeholder-slate-500 outline-none text-sm resize-none max-h-28 cursor-not-allowed';
+          composerInput.placeholder = '🔒 Verify payment ("✓ Verify Paid" on left) before unlocking clinical replies...';
+          sendBtn.className = 'px-5 py-2.5 rounded-xl bg-slate-700 text-slate-400 font-bold text-sm cursor-not-allowed shrink-0';
+        } else {
+          composerInput.disabled = false;
+          sendBtn.disabled = false;
+          composerInput.className = isDoctor
+            ? 'flex-1 px-4 py-2.5 rounded-xl border border-slate-600 bg-slate-900 text-white placeholder-slate-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 outline-none text-sm resize-none max-h-28'
+            : 'flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm resize-none max-h-28';
+          composerInput.placeholder = isDoctor
+            ? 'Type or dictate clinical prescription / advice in bright white text...'
+            : 'Type your message, symptom update, or prescription inside HEALERS...';
+          sendBtn.className = isDoctor
+            ? 'px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-xs transition-colors shrink-0'
+            : 'px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-xs transition-colors shrink-0';
+        }
+      }
+
+      // 5. Render Messages Feed
+      const feed = document.getElementById('chat-messages-feed');
+      const msgs = Array.isArray(c.messages) ? c.messages : [];
+      feed.innerHTML = msgs.map((m) => {
+        const fromDoc = m.senderRole === 'doctor';
+        const bubbleCls = fromDoc
+          ? 'bg-[#0A5C5A] text-white ml-auto rounded-2xl rounded-br-sm'
+          : (isDoctor ? 'bg-slate-800 text-slate-100 mr-auto rounded-2xl rounded-bl-sm' : 'bg-white border border-slate-200 text-slate-800 mr-auto rounded-2xl rounded-bl-sm');
+
+        return `
+          <div class="max-w-[85%] p-3.5 shadow-xs space-y-1.5 ${bubbleCls}">
+            <div class="flex items-center justify-between gap-4 text-[11px] opacity-80 font-bold">
+              <span>${fromDoc ? '🩺 ' : '🐾 '}${escapeHtml(m.senderName)}</span>
+              <span>${escapeHtml(m.timestampLabel || '')}</span>
+            </div>
+            <p class="text-xs sm:text-sm whitespace-pre-line leading-relaxed">${escapeHtml(m.text)}</p>
+            ${m.attachmentUrl ? `<a href="${m.attachmentUrl}" target="_blank" rel="noopener"><img src="${m.attachmentUrl}" alt="Attachment" class="mt-2 max-h-48 rounded-xl border border-white/20" /></a>` : ''}
+          </div>
+        `;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    window.updateCasePaymentStatus = async function (caseId, newStatus) {
+      try {
+        await updateDoc(doc(db, 'healers_cases', caseId), {
+          paymentStatus: newStatus,
+          status: newStatus
+        });
+        showInAppToast(
+          newStatus === 'verified_paid' ? 'Payment Verified' : 'UTR Flagged',
+          `Case ${caseId} marked as ${newStatus.replace('_', ' ')}.`,
+          newStatus === 'verified_paid' ? 'success' : 'warn'
+        );
+      } catch (err) {
+        showInAppToast('Update Failed', err.message, 'warn');
+      }
+    };
+
+    window.markActiveCaseReplied = async function () {
+      if (!activeCaseId) return;
+      try {
+        await updateDoc(doc(db, 'healers_cases', activeCaseId), {
+          status: 'replied'
+        });
+        showInAppToast('Case Marked Replied', `${activeCaseId} moved to Replied queue.`, 'success');
+      } catch (err) {
+        showInAppToast('Error', err.message, 'warn');
+      }
+    };
+
+    window.insertDoctorTemplate = function (type) {
+      const input = document.getElementById('chatMessageInput');
+      if (input.disabled) return;
+      const templates = {
+        triage: '📋 HEALERS Clinical Triage:\n1. Supportive Care & Hydration:\n2. Recommended Medication (Weight-based):\n3. Warning Signs to Watch For:',
+        feed: '🌾 HEALERS Balanced Feed & Ration Chart:\n• Green Fodder:\n• Dry Fodder:\n• Concentrate Mixture + Mineral Mixture (50g/day):\n• Clean Drinking Water:',
+        followup: '🩺 24-Hour Follow-up Check:\nPlease share an update on appetite, temperature, and water intake after 24 hours inside this chat room.'
+      };
+      input.value = templates[type] || '';
+      input.focus();
+    };
+
+    window.handleChatFileSelect = async function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 900, 0.75);
+        pendingChatAttachment = { name: file.name, dataUrl: compressed };
+        document.getElementById('chat-attachment-name').textContent = `📎 Attached: ${file.name}`;
+        document.getElementById('chat-attachment-preview').classList.remove('hidden');
+      } catch (e) {
+        pendingChatAttachment = null;
+      }
+    };
+
+    window.clearChatAttachment = function () {
+      pendingChatAttachment = null;
+      document.getElementById('chatFileInput').value = '';
+      document.getElementById('chat-attachment-preview').classList.add('hidden');
+    };
+
+    window.handleSendChatMessage = async function (event) {
+      event.preventDefault();
+      if (!activeCaseId) return;
+      const input = document.getElementById('chatMessageInput');
+      const text = input.value.trim();
+      if (!text && !pendingChatAttachment) return;
+
+      const activeCase = liveCasesList.find((c) => c.caseId === activeCaseId);
+      if (!activeCase) return;
+
+      const isDoctor = sessionMode === 'doctor';
+      if (!isDoctor && getChatWindowState(activeCase).isExpired) {
+        showInAppToast('7-Day Window Ended', 'Free follow-up chat has expired. History remains saved; book a new consultation to message again.', 'warn');
+        renderPortalWorkspace();
+        return;
+      }
+      if (isDoctor && (activeCase.paymentStatus || 'pending_payment') !== 'verified_paid') {
+        showInAppToast('Verify Payment First', 'Click "✓ Verify Paid" before sending clinical replies.', 'warn');
+        return;
+      }
+
+      const senderName = isDoctor
+        ? (loggedInDoctor === 'indu' ? 'Dr. Indu Yadav' : 'Dr. Priyanka Nehra')
+        : activeCase.ownerName;
+
+      const nowLabel = new Date().toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const newMsg = {
+        id: 'msg_' + Date.now(),
+        senderRole: isDoctor ? 'doctor' : 'patient',
+        senderName,
+        text: text || '(Image attachment)',
+        attachmentUrl: pendingChatAttachment ? pendingChatAttachment.dataUrl : '',
+        timestampLabel: nowLabel
+      };
+
+      input.value = '';
+      clearChatAttachment();
+
+      try {
+        const updates = {
+          messages: arrayUnion(newMsg)
+        };
+        if (isDoctor) {
+          updates.status = 'replied';
+        }
+        await updateDoc(doc(db, 'healers_cases', activeCaseId), updates);
+      } catch (err) {
+        showInAppToast('Message Error', err.message, 'warn');
+      }
+    };
+
+    // Initialize default state on load
+    window.addEventListener('DOMContentLoaded', () => {
+      selectService('farm', false);
+      subscribeToClinicSettings();
+      subscribeToPatientReviews();
+    });
+  </script>
+</body>
+</html>
